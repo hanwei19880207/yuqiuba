@@ -1,12 +1,12 @@
 .match-detail {
   min-height: 100vh;
-  background: #FAF9F7;
+  background: #F8F9FA;
   padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
 
   .loading {
     padding: 200rpx 0;
     text-align: center;
-    color: #B2BEC3;
+    color: #9A8C98;
     font-size: 28rpx;
   }
 
@@ -29,18 +29,18 @@
 
   &__status {
     padding: 16rpx 24rpx;
-    background: #EFF6EF;
+    background: #E8F5E9;
     border-radius: 12rpx;
     margin-bottom: 28rpx;
     font-size: 26rpx;
-    color: #7CB68E;
+    color: #2D6A4F;
     text-align: center;
   }
 
   &__title {
     font-size: 36rpx;
     font-weight: 700;
-    color: #2D3436;
+    color: #1A1A2E;
     flex: 1;
     margin-right: 16rpx;
   }
@@ -53,16 +53,16 @@
     flex-shrink: 0;
 
     &--beginner {
-      background: #EFF6EF;
-      color: #7CB68E;
+      background: #E8F5E9;
+      color: #2D6A4F;
     }
     &--mid {
-      background: #EDF4F8;
-      color: #7EB8DA;
+      background: #FDE8EA;
+      color: #E63946;
     }
     &--advanced {
-      background: #F3EFF9;
-      color: #A58EC6;
+      background: #EDF2F7;
+      color: #457B9D;
     }
   }
 
@@ -73,14 +73,25 @@
     padding: 24rpx;
     background: #FFFFFF;
     border-radius: 20rpx;
-    box-shadow: 0 4rpx 24rpx rgba(45, 52, 54, 0.04);
+    box-shadow: 0 4rpx 24rpx rgba(26, 26, 46, 0.06);
     margin-bottom: 28rpx;
 
     .host-avatar-lg {
       width: 80rpx;
       height: 80rpx;
       border-radius: 9999rpx;
-      background: linear-gradient(135deg, #FADADD, #F4A7BB);
+      background: linear-gradient(135deg, #A8DADC, #457B9D);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32rpx;
+      overflow: hidden;
+    }
+
+    .host-avatar-img {
+      width: 80rpx;
+      height: 80rpx;
+      border-radius: 9999rpx;
     }
 
     .host-info {
@@ -93,19 +104,19 @@
     .host-name {
       font-size: 30rpx;
       font-weight: 600;
-      color: #2D3436;
+      color: #1A1A2E;
     }
 
     .host-rating {
       font-size: 24rpx;
-      color: #7EB8DA;
+      color: #E63946;
     }
 
     .host-label {
       font-size: 22rpx;
-      color: #B2BEC3;
+      color: #9A8C98;
       padding: 6rpx 16rpx;
-      background: #F0EDEB;
+      background: #E8E8E8;
       border-radius: 8rpx;
     }
   }
@@ -114,14 +125,14 @@
     background: #FFFFFF;
     border-radius: 20rpx;
     padding: 24rpx;
-    box-shadow: 0 4rpx 24rpx rgba(45, 52, 54, 0.04);
+    box-shadow: 0 4rpx 24rpx rgba(26, 26, 46, 0.06);
     margin-bottom: 28rpx;
 
     .info-row {
       display: flex;
       align-items: center;
       padding: 16rpx 0;
-      border-bottom: 2rpx solid #F0EDEB;
+      border-bottom: 2rpx solid #E8E8E8;
 
       &:last-child {
         border-bottom: none;
@@ -135,13 +146,13 @@
 
     .info-label {
       font-size: 26rpx;
-      color: #B2BEC3;
+      color: #9A8C98;
       width: 80rpx;
     }
 
     .info-value {
       font-size: 26rpx;
-      color: #2D3436;
+      color: #1A1A2E;
       font-weight: 500;
     }
   }
@@ -154,10 +165,10 @@
 
     .tag-chip {
       padding: 8rpx 24rpx;
-      background: #EDF4F8;
+      background: #FDE8EA;
       border-radius: 9999rpx;
       font-size: 24rpx;
-      color: #7EB8DA;
+      color: #E63946;
     }
   }
 
@@ -165,20 +176,20 @@
     background: #FFFFFF;
     border-radius: 20rpx;
     padding: 24rpx;
-    box-shadow: 0 4rpx 24rpx rgba(45, 52, 54, 0.04);
+    box-shadow: 0 4rpx 24rpx rgba(26, 26, 46, 0.06);
     margin-bottom: 28rpx;
 
     .desc-title {
       display: block;
       font-size: 28rpx;
       font-weight: 700;
-      color: #2D3436;
+      color: #1A1A2E;
       margin-bottom: 16rpx;
     }
 
     .desc-text {
       font-size: 26rpx;
-      color: #636E72;
+      color: #4A4E69;
       line-height: 1.6;
     }
   }
@@ -190,7 +201,7 @@
       display: block;
       font-size: 28rpx;
       font-weight: 700;
-      color: #2D3436;
+      color: #1A1A2E;
       margin-bottom: 20rpx;
     }
 
@@ -216,43 +227,50 @@
       width: 80rpx;
       height: 80rpx;
       border-radius: 9999rpx;
-      background: linear-gradient(135deg, #EDF4F8, #C3B1E1);
+      background: linear-gradient(135deg, #1D3557, #457B9D);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 32rpx;
+      overflow: hidden;
+    }
 
-      &--empty {
-        background: transparent;
-        border: 4rpx dashed #B2BEC3;
-        font-size: 28rpx;
-        color: #B2BEC3;
-      }
+    .participant-avatar-img {
+      width: 80rpx;
+      height: 80rpx;
+      border-radius: 9999rpx;
+    }
+
+    .participant-avatar--empty {
+      background: transparent;
+      border: 4rpx dashed #9A8C98;
+      font-size: 28rpx;
+      color: #9A8C98;
     }
 
     .participant-name {
       font-size: 22rpx;
-      color: #636E72;
+      color: #4A4E69;
       text-align: center;
     }
 
     .participant-level {
       font-size: 20rpx;
-      color: #B2BEC3;
+      color: #9A8C98;
     }
 
     .rate-btn {
       margin-top: 8rpx;
       padding: 4rpx 16rpx;
       border-radius: 9999rpx;
-      background: linear-gradient(135deg, #7EB8DA, #C3B1E1);
+      background: linear-gradient(135deg, #E63946, #C1121F);
       font-size: 20rpx;
       color: #fff;
       text-align: center;
 
       &--done {
-        background: #F0EDEB;
-        color: #B2BEC3;
+        background: #E8E8E8;
+        color: #9A8C98;
       }
     }
   }
@@ -269,7 +287,8 @@
     align-items: center;
     padding-left: 32rpx;
     padding-right: 32rpx;
-    box-shadow: 0 -4rpx 16rpx rgba(45, 52, 54, 0.04);
+    gap: 16rpx;
+    box-shadow: 0 -4rpx 16rpx rgba(26, 26, 46, 0.06);
 
     .bar-price {
       display: flex;
@@ -279,12 +298,12 @@
       .price-amount {
         font-size: 40rpx;
         font-weight: 700;
-        color: #7EB8DA;
+        color: #E63946;
       }
 
       .price-unit {
         font-size: 24rpx;
-        color: #B2BEC3;
+        color: #9A8C98;
         margin-left: 4rpx;
       }
     }
@@ -292,7 +311,7 @@
     .bar-btn {
       flex: 1;
       height: 80rpx;
-      background: linear-gradient(135deg, #7EB8DA, #C3B1E1);
+      background: linear-gradient(135deg, #E63946, #C1121F);
       border-radius: 9999rpx;
       display: flex;
       align-items: center;
@@ -302,18 +321,25 @@
       font-weight: 600;
 
       &--joined {
-        background: #F0EDEB;
-        color: #B2BEC3;
+        background: #E8E8E8;
+        color: #9A8C98;
       }
 
       &--full {
-        background: #F0EDEB;
-        color: #B2BEC3;
+        background: #E8E8E8;
+        color: #9A8C98;
+      }
+
+      &--edit {
+        width: 200rpx;
+        flex-shrink: 0;
+        background: #FDE8EA;
+        color: #E63946;
       }
 
       &--complete {
         flex: 1;
-        background: linear-gradient(135deg, #B8D8BA, #7CB68E);
+        background: linear-gradient(135deg, #1D3557, #457B9D);
       }
     }
   }

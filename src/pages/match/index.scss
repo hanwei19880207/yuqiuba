@@ -1,11 +1,10 @@
 .match {
   padding-bottom: 32rpx;
 
-  // Hero Banner — 马卡龙渐变
   .match-hero {
     margin: 24rpx;
     padding: 36rpx;
-    background: linear-gradient(135deg, #7EB8DA, #C3B1E1, #F4A7BB);
+    background: linear-gradient(135deg, #1D3557, #457B9D);
     border-radius: 28rpx;
     display: flex;
     justify-content: space-between;
@@ -39,7 +38,6 @@
     }
   }
 
-  // Filters
   .filters {
     display: flex;
     gap: 12rpx;
@@ -51,26 +49,25 @@
       flex-shrink: 0;
       padding: 12rpx 28rpx;
       background: #FFFFFF;
-      border: 2rpx solid #F0EDEB;
+      border: 2rpx solid #E8E8E8;
       border-radius: 9999rpx;
       font-size: 26rpx;
-      color: #636E72;
+      color: #4A4E69;
 
       &--active {
-        background: #7EB8DA;
+        background: #E63946;
         color: #FFFFFF;
-        border-color: #7EB8DA;
+        border-color: #E63946;
       }
 
       &--icon {
-        background: #EFF6EF;
-        color: #7CB68E;
-        border-color: #B8D8BA;
+        background: #E8F5E9;
+        color: #2D6A4F;
+        border-color: #2D6A4F;
       }
     }
   }
 
-  // Match Cards
   .match-list {
     display: flex;
     flex-direction: column;
@@ -82,7 +79,7 @@
     background: #FFFFFF;
     border-radius: 24rpx;
     overflow: hidden;
-    box-shadow: 0 4rpx 24rpx rgba(45, 52, 54, 0.04);
+    box-shadow: 0 4rpx 24rpx rgba(26, 26, 46, 0.06);
 
     &__image {
       width: 100%;
@@ -103,7 +100,7 @@
     &__title {
       font-size: 32rpx;
       font-weight: 700;
-      color: #2D3436;
+      color: #1A1A2E;
     }
 
     &__level {
@@ -113,16 +110,16 @@
       font-weight: 600;
 
       &--beginner {
-        background: #EFF6EF;
-        color: #7CB68E;
+        background: #E8F5E9;
+        color: #2D6A4F;
       }
       &--mid {
-        background: #EDF4F8;
-        color: #7EB8DA;
+        background: #FDE8EA;
+        color: #E63946;
       }
       &--advanced {
-        background: #F3EFF9;
-        color: #A58EC6;
+        background: #EDF2F7;
+        color: #457B9D;
       }
     }
 
@@ -136,20 +133,20 @@
         width: 48rpx;
         height: 48rpx;
         border-radius: 9999rpx;
-        background: linear-gradient(135deg, #FADADD, #F4A7BB);
+        background: linear-gradient(135deg, #A8DADC, #457B9D);
       }
 
       .host-name {
         font-size: 26rpx;
         font-weight: 600;
-        color: #2D3436;
+        color: #1A1A2E;
       }
 
       .host-level {
         font-size: 22rpx;
-        color: #B2BEC3;
+        color: #9A8C98;
         padding: 2rpx 12rpx;
-        background: #F0EDEB;
+        background: #E8E8E8;
         border-radius: 8rpx;
       }
     }
@@ -172,7 +169,7 @@
 
       .info-text {
         font-size: 24rpx;
-        color: #636E72;
+        color: #4A4E69;
       }
     }
 
@@ -183,10 +180,10 @@
 
       .tag-item {
         padding: 4rpx 16rpx;
-        background: #F0EDEB;
+        background: #E8E8E8;
         border-radius: 10rpx;
         font-size: 22rpx;
-        color: #B2BEC3;
+        color: #9A8C98;
       }
     }
 
@@ -194,7 +191,7 @@
       display: flex;
       align-items: center;
       padding-top: 20rpx;
-      border-top: 2rpx solid #F0EDEB;
+      border-top: 2rpx solid #E8E8E8;
 
       .footer-left {
         display: flex;
@@ -203,11 +200,11 @@
         .fee {
           font-size: 36rpx;
           font-weight: 700;
-          color: #7EB8DA;
+          color: #E63946;
         }
         .fee-unit {
           font-size: 22rpx;
-          color: #B2BEC3;
+          color: #9A8C98;
           margin-left: 4rpx;
         }
       }
@@ -222,27 +219,27 @@
         .spots-bar {
           flex: 1;
           height: 12rpx;
-          background: #F0EDEB;
+          background: #E8E8E8;
           border-radius: 9999rpx;
           overflow: hidden;
 
           .spots-fill {
             height: 100%;
-            background: linear-gradient(90deg, #B8D8BA, #7EB8DA);
+            background: linear-gradient(90deg, #2D6A4F, #457B9D);
             border-radius: 9999rpx;
           }
         }
 
         .spots-text {
           font-size: 22rpx;
-          color: #B2BEC3;
+          color: #9A8C98;
           flex-shrink: 0;
         }
       }
 
       .join-btn {
         padding: 14rpx 40rpx;
-        background: #7EB8DA;
+        background: #E63946;
         border-radius: 9999rpx;
         color: #FFFFFF;
         font-size: 26rpx;
@@ -250,8 +247,8 @@
         flex-shrink: 0;
 
         &--joined {
-          background: #F0EDEB;
-          color: #B2BEC3;
+          background: #E8E8E8;
+          color: #9A8C98;
         }
       }
     }
@@ -261,6 +258,6 @@
     padding: 80rpx 0;
     text-align: center;
     font-size: 28rpx;
-    color: #B2BEC3;
+    color: #9A8C98;
   }
 }

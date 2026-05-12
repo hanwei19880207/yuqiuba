@@ -6,7 +6,7 @@ import { actionsCollection, postsCollection } from '../../services/db'
 import './index.scss'
 
 const BADGES = [
-  { icon: '🎾', name: '初入球场', desc: '完成第一次约球', unlocked: true },
+  { icon: '🎾', name: '初入球场', desc: '完成第一次约球', unlocked: false },
   { icon: '🏆', name: '百战勇士', desc: '参与10场以上约球', unlocked: false },
   { icon: '⭐', name: '好评如潮', desc: '获得5次以上好评', unlocked: false },
   { icon: '🔥', name: '连续打卡', desc: '参加3场以上约球', unlocked: false },
@@ -23,15 +23,14 @@ export default function Achievements() {
 
   useEffect(() => {
     const load = async () => {
+      const openid = getOpenid()
+      if (!openid) return
       const profile = await getProfile()
       if (profile) setMatchCount(profile.stats.matches || 0)
       try {
-        const openid = getOpenid()
-        if (openid) {
-          const ratings = await fetchRatingsForUser(openid)
-          const agg = computeAggregatedRating(ratings)
-          setRatingCount(agg.count)
-        }
+        const ratings = await fetchRatingsForUser(openid)
+        const agg = computeAggregatedRating(ratings)
+        setRatingCount(agg.count)
       } catch {}
       try {
         const { data: joins } = await actionsCollection().where({ type: 'join' }).get()
@@ -41,14 +40,15 @@ export default function Achievements() {
         setInteractionCount(likes.length + bookmarks.length)
       } catch {}
       try {
-        const { total } = await postsCollection().count()
-        setPostCount(total)
+        const { data: myPosts } = await postsCollection().where({ _openid: openid }).limit(1).get()
+        setPostCount(myPosts.length)
       } catch {}
     }
     load()
   }, [])
 
   const badges = BADGES.map(b => {
+    if (b.name === '初入球场' && joinCount >= 1) return { ...b, unlocked: true }
     if (b.name === '百战勇士' && matchCount >= 10) return { ...b, unlocked: true }
     if (b.name === '好评如潮' && ratingCount >= 5) return { ...b, unlocked: true }
     if (b.name === '连续打卡' && joinCount >= 3) return { ...b, unlocked: true }

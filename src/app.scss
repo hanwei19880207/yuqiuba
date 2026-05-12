@@ -1,30 +1,30 @@
 // ============================================
-// 「约球吧」全局设计系统 — 马卡龙配色
-// 柔和、高级、年轻感
+// 「同城拼球」全局设计系统 — Wilson 高端运动风
+// 深色专业质感、现代简约
 // ============================================
 
-// --- 马卡龙色彩 Token ---
-$color-primary: #7EB8DA;        // 马卡龙蓝（主色，宁静高级）
-$color-secondary: #B8D8BA;      // 马卡龙绿（场馆、健康）
-$color-accent: #F4A7BB;         // 马卡龙粉（社交、点赞）
-$color-lavender: #C3B1E1;       // 马卡龙紫（特殊标记）
-$color-peach: #FADADD;          // 马卡龙桃（轻点缀）
-$color-lemon: #FDE68A;          // 马卡龙黄（徽章、高亮）
-$color-canvas: #FAF9F7;         // 暖灰白画布
+// --- Wilson 色彩 Token ---
+$color-primary: #E63946;        // Wilson 红（主色，运动激情）
+$color-secondary: #1D3557;      // 深海军蓝（hero、深色区域）
+$color-accent: #F4A261;         // 琥珀橙（高亮、徽章）
+$color-lavender: #457B9D;       // 钢蓝（次要强调）
+$color-peach: #A8DADC;          // 浅灰蓝（轻点缀）
+$color-lemon: #F1FAEE;          // 月白（高亮文本）
+$color-canvas: #F8F9FA;         // 冷灰白画布
 $color-surface: #FFFFFF;        // 卡片白底
-$color-ink: #2D3436;            // 柔黑文字
-$color-body: #636E72;           // 次要文字
-$color-muted: #B2BEC3;          // 辅助文字
-$color-hairline: #F0EDEB;       // 柔和分割线
-$color-success: #A8D8B9;        // 柔和成功绿
-$color-warning: #F9D88D;        // 柔和警告黄
-$color-error: #F1A9A0;          // 柔和错误红
+$color-ink: #1A1A2E;            // 墨黑文字
+$color-body: #4A4E69;           // 灰紫次要文字
+$color-muted: #9A8C98;          // 暖灰辅助文字
+$color-hairline: #E8E8E8;       // 冷灰分割线
+$color-success: #2D6A4F;        // 深绿成功
+$color-warning: #E9C46A;        // 金黄警告
+$color-error: #E63946;          // 错误红（同主色）
 
-// --- 马卡龙浅底色 ---
-$tint-primary: #EDF4F8;         // 蓝浅底
-$tint-secondary: #EFF6EF;       // 绿浅底
-$tint-accent: #FDF0F3;          // 粉浅底
-$tint-lavender: #F3EFF9;        // 紫浅底
+// --- Wilson 浅底色 ---
+$tint-primary: #FDE8EA;         // 浅红底
+$tint-secondary: #E8EEF5;       // 浅蓝底
+$tint-accent: #FEF0E3;          // 浅橙底
+$tint-lavender: #EDF2F7;        // 浅钢蓝底
 
 // --- 圆角 ---
 $radius-sm: 12rpx;
@@ -49,9 +49,9 @@ $font-size-lg: 36rpx;
 $font-size-xl: 44rpx;
 $font-size-2xl: 56rpx;
 
-// --- 阴影（更柔和） ---
-$shadow-card: 0 4rpx 24rpx rgba(45, 52, 54, 0.04);
-$shadow-elevated: 0 8rpx 40rpx rgba(45, 52, 54, 0.08);
+// --- 阴影（更有层次） ---
+$shadow-card: 0 4rpx 24rpx rgba(26, 26, 46, 0.06);
+$shadow-elevated: 0 8rpx 40rpx rgba(26, 26, 46, 0.10);
 
 // --- 全局 Reset ---
 page {

@@ -16,12 +16,8 @@ export default function MyFavorites() {
     const load = async () => {
       try {
         const ids = await getUserFavoriteVenueIds()
-        const results: Venue[] = []
-        for (const id of ids) {
-          const v = await fetchVenueById(id)
-          if (v) results.push(v)
-        }
-        setVenues(results)
+        const results = await Promise.all(ids.map(id => fetchVenueById(id).catch(() => null)))
+        setVenues(results.filter((v): v is Venue => v !== null))
       } catch {
         const localIds = getFavoriteVenues()
         setVenues(MOCK_VENUES.filter(v => localIds.includes(v.id)))

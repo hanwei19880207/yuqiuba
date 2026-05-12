@@ -56,3 +56,26 @@ export async function getUserFavoriteVenueIds(): Promise<string[]> {
     .get()
   return data.map((d: any) => d.targetId)
 }
+
+export async function searchVenues(keyword: string): Promise<Venue[]> {
+  const db = getDb()
+  const reg = db.RegExp({ regexp: keyword, options: 'i' })
+  const { data } = await venuesCollection()
+    .where(db.command.or([
+      { name: reg },
+      { address: reg },
+    ]))
+    .limit(20)
+    .get()
+  return (data as any[]).map(normalizeVenue)
+}
+
+export async function filterVenuesByArea(area: string): Promise<Venue[]> {
+  const db = getDb()
+  const reg = db.RegExp({ regexp: area, options: 'i' })
+  const { data } = await venuesCollection()
+    .where({ address: reg })
+    .limit(20)
+    .get()
+  return (data as any[]).map(normalizeVenue)
+}

@@ -4,7 +4,7 @@ import { View, Text, Input, Textarea, Image, Picker } from '@tarojs/components'
 import { getProfile, updateProfile } from '../../services/user'
 import './index.scss'
 
-import defaultAvatar from '../../assets/images/avatar.jpg'
+const defaultAvatar = 'https://images.unsplash.com/photo-1548920168-70d61248a912?w=200&q=80'
 
 const LEVELS = ['NTRP 1.0', 'NTRP 1.5', 'NTRP 2.0', 'NTRP 2.5', 'NTRP 3.0', 'NTRP 3.5', 'NTRP 4.0', 'NTRP 4.5', 'NTRP 5.0']
 

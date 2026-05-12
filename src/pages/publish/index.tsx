@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import Taro, { useDidShow } from '@tarojs/taro'
+import { useState, useEffect } from 'react'
+import Taro, { useDidShow, getCurrentInstance } from '@tarojs/taro'
 import { View, Text, Input, Textarea, Image, Picker } from '@tarojs/components'
-import { createMatch } from '../../services/match'
+import { createMatch, updateMatch, fetchMatchById } from '../../services/match'
 import { getProfile, isLoggedIn, getOpenid } from '../../services/user'
 import type { User } from '../../types'
 import './index.scss'
@@ -28,12 +28,44 @@ export default function Publish() {
   const [submitting, setSubmitting] = useState(false)
   const [image, setImage] = useState('')
   const [user, setUser] = useState<User | null>(null)
+  const [editMatchId, setEditMatchId] = useState('')
 
   useDidShow(() => {
     if (isLoggedIn()) {
       getProfile().then(p => { if (p) setUser(p) })
     }
   })
+
+  useEffect(() => {
+    const params = getCurrentInstance().router?.params
+    const matchId = params?.matchId
+    if (!matchId) return
+    setEditMatchId(matchId)
+    Taro.setNavigationBarTitle({ title: '编辑约球' })
+
+    fetchMatchById(matchId).then(data => {
+      if (!data) return
+      setTitle(data.title || '')
+      setLevel(data.level || '中级')
+      setDescription(data.description || '')
+      setMaxPlayers(data.spots?.total || 4)
+      setFee(data.fee ? String(data.fee) : '')
+      setImage(data.image || '')
+      if (data.location && data.location !== '待定') setVenue(data.location)
+      const tags = data.tags || []
+      const st = SPORT_TYPES.find(t => tags.includes(t))
+      if (st) setSportType(st)
+      if (data.time && data.time !== '待定') {
+        const parts = data.time.split(' ')
+        if (parts[0]) setDate(parts[0])
+        if (parts[1]) {
+          const times = parts[1].split('-')
+          if (times[0]) setTimeStart(times[0])
+          if (times[1]) setTimeEnd(times[1])
+        }
+      }
+    }).catch(() => {})
+  }, [])
 
   const handleChooseImage = () => {
     Taro.chooseImage({
@@ -61,51 +93,76 @@ export default function Publish() {
     const openid = getOpenid()
     const hostName = user?.name || '球友'
     const hostLevel = user?.level?.replace('NTRP ', '') || '3.0'
-    const hostAvatar = '🎾'
+    const hostAvatar = user?.avatar || '🎾'
     const timeStr = date && timeStart ? `${date} ${timeStart}${timeEnd ? '-' + timeEnd : ''}` : '待定'
 
-    let uploadedImage = ''
-    if (image) {
+    let uploadedImage = image
+    if (image && !image.startsWith('cloud://')) {
       try {
         const ext = image.split('.').pop() || 'jpg'
         const cloudPath = `match-images/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
         const uploadRes = await Taro.cloud.uploadFile({ cloudPath, filePath: image })
         uploadedImage = uploadRes.fileID
-      } catch {}
+      } catch {
+        uploadedImage = ''
+      }
     }
 
     try {
-      await createMatch({
-        image: uploadedImage,
-        title: title.trim(),
-        level,
-        host: hostName,
-        hostLevel,
-        hostOpenid: openid,
-        location: venue || '待定',
-        time: timeStr,
-        spots: { current: 1, total: maxPlayers },
-        fee: Number(fee) || 0,
-        tags: [sportType, level],
-        description,
-        participants: [{ id: openid, name: hostName, avatar: hostAvatar, level: hostLevel, openid }],
-      })
-      Taro.showToast({ title: '发布成功！', icon: 'success' })
-      setTitle('')
-      setDate('')
-      setTimeStart('')
-      setTimeEnd('')
-      setVenue('')
-      setFee('')
-      setDescription('')
-      setMaxPlayers(4)
-      setImage('')
+      if (editMatchId) {
+        const updateData: Record<string, any> = {
+          image: uploadedImage,
+          title: title.trim(),
+          level,
+          host: hostName,
+          hostLevel,
+          hostAvatar,
+          location: venue || '待定',
+          time: timeStr,
+          fee: Number(fee) || 0,
+          tags: [sportType, level],
+          description,
+          'spots.total': maxPlayers,
+        }
+        await updateMatch(editMatchId, updateData)
+        Taro.showToast({ title: '修改成功！', icon: 'success' })
+        setTimeout(() => Taro.navigateBack(), 1500)
+      } else {
+        await createMatch({
+          image: uploadedImage,
+          title: title.trim(),
+          level,
+          host: hostName,
+          hostLevel,
+          hostAvatar,
+          hostOpenid: openid,
+          location: venue || '待定',
+          time: timeStr,
+          spots: { current: 1, total: maxPlayers },
+          fee: Number(fee) || 0,
+          tags: [sportType, level],
+          description,
+          participants: [{ id: openid, name: hostName, avatar: hostAvatar, level: hostLevel, openid }],
+        })
+        Taro.showToast({ title: '发布成功！', icon: 'success' })
+        setTitle('')
+        setDate('')
+        setTimeStart('')
+        setTimeEnd('')
+        setVenue('')
+        setFee('')
+        setDescription('')
+        setMaxPlayers(4)
+        setImage('')
+      }
     } catch {
-      Taro.showToast({ title: '发布失败，请重试', icon: 'none' })
+      Taro.showToast({ title: editMatchId ? '修改失败，请重试' : '发布失败，请重试', icon: 'none' })
     } finally {
       setSubmitting(false)
     }
   }
+
+  const isEdit = !!editMatchId
 
   return (
     <View className="publish">
@@ -233,7 +290,7 @@ export default function Publish() {
       </View>
 
       <View className={`submit-btn ${submitting ? 'submit-btn--disabled' : ''}`} onClick={handleSubmit}>
-        <Text>{submitting ? '发布中...' : '发布约球'}</Text>
+        <Text>{submitting ? (isEdit ? '修改中...' : '发布中...') : (isEdit ? '保存修改' : '发布约球')}</Text>
       </View>
     </View>
   )

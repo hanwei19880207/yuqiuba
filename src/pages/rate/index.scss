@@ -1,6 +1,6 @@
 .rate-page {
   min-height: 100vh;
-  background: #FAF9F7;
+  background: #F8F9FA;
   padding: 40rpx 32rpx;
   padding-bottom: calc(200rpx + env(safe-area-inset-bottom));
 
@@ -14,7 +14,7 @@
       width: 120rpx;
       height: 120rpx;
       border-radius: 50%;
-      background: linear-gradient(135deg, #C3B1E1, #7EB8DA);
+      background: linear-gradient(135deg, #1D3557, #E63946);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -25,7 +25,7 @@
       margin-top: 16rpx;
       font-size: 32rpx;
       font-weight: 600;
-      color: #2D3436;
+      color: #1A1A2E;
     }
   }
 
@@ -58,7 +58,7 @@
 
       .score-text {
         font-size: 26rpx;
-        color: #2D3436;
+        color: #1A1A2E;
       }
     }
 
@@ -76,7 +76,7 @@
         transition: all 0.2s;
 
         &--active {
-          background: linear-gradient(135deg, #7EB8DA, #C3B1E1);
+          background: linear-gradient(135deg, #E63946, #C1121F);
         }
       }
     }
@@ -86,7 +86,7 @@
       text-align: center;
       font-size: 28rpx;
       font-weight: 600;
-      color: #7EB8DA;
+      color: #E63946;
     }
   }
 
@@ -98,7 +98,7 @@
 
     .comment-title {
       font-size: 26rpx;
-      color: #636E72;
+      color: #4A4E69;
       margin-bottom: 16rpx;
     }
 
@@ -119,7 +119,7 @@
     right: 32rpx;
     height: 88rpx;
     border-radius: 44rpx;
-    background: linear-gradient(135deg, #7EB8DA, #C3B1E1);
+    background: linear-gradient(135deg, #E63946, #C1121F);
     display: flex;
     align-items: center;
     justify-content: center;

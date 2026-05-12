@@ -1,20 +1,24 @@
 import { useState } from 'react'
 import Taro, { useDidShow } from '@tarojs/taro'
 import { View, Text, Image } from '@tarojs/components'
-import { login, getProfile, isLoggedIn, getOpenid, updateProfile } from '../../services/user'
+import { login, getProfile, isLoggedIn, getOpenid } from '../../services/user'
 import { fetchRatingsForUser, computeAggregatedRating } from '../../services/rating'
+import { fetchMyPosts } from '../../services/post'
+import { actionsCollection } from '../../services/db'
+import { getBookmarkedPosts, getFavoriteVenues } from '../../data/storage'
 import type { User, AggregatedRating } from '../../types'
 import './index.scss'
 
-import avatarImg from '../../assets/images/avatar.jpg'
+const avatarImg = 'https://images.unsplash.com/photo-1548920168-70d61248a912?w=200&q=80'
 
 const MENU_ITEMS = [
-  { icon: '🎾', label: '我的约球', desc: '查看参与的活动', badge: 0 },
-  { icon: '📍', label: '收藏场馆', desc: '收藏的场馆', badge: 0 },
-  { icon: '⭐', label: '我的评价', desc: '评价记录', badge: 0 },
-  { icon: '🏆', label: '运动成就', desc: '徽章和成就', badge: 0 },
-  { icon: '📊', label: '运动数据', desc: '运动统计', badge: 0 },
-  { icon: '⚙️', label: '设置', desc: '', badge: 0 },
+  { icon: '🎾', label: '我的约球', desc: '查看参与的活动', countKey: 'matches' },
+  { icon: '📝', label: '我的帖子', desc: '发布的动态', countKey: 'posts' },
+  { icon: '📍', label: '收藏场馆', desc: '收藏的场馆', countKey: 'venues' },
+  { icon: '⭐', label: '我的评价', desc: '评价记录', countKey: 'ratings' },
+  { icon: '🏆', label: '运动成就', desc: '徽章和成就', countKey: '' },
+  { icon: '📊', label: '运动数据', desc: '运动统计', countKey: '' },
+  { icon: '⚙️', label: '设置', desc: '', countKey: '' },
 ]
 
 export default function Profile() {
@@ -22,20 +26,40 @@ export default function Profile() {
   const [loggedIn, setLoggedIn] = useState(false)
   const [loading, setLoading] = useState(true)
   const [aggRating, setAggRating] = useState<AggregatedRating>({ skill: 0, punctuality: 0, friendliness: 0, count: 0 })
+  const [menuCounts, setMenuCounts] = useState({ matches: 0, posts: 0, venues: 0, ratings: 0 })
 
   const loadProfile = async () => {
     setLoading(true)
     if (isLoggedIn()) {
       setLoggedIn(true)
       const profile = await getProfile()
-      if (profile) setUser(profile)
-      try {
-        const openid = getOpenid()
-        if (openid) {
+      if (profile) {
+        try {
+          const openid = getOpenid()
+          const { data: joins } = await actionsCollection().where({ type: 'join' }).get()
+          const realMatches = joins.length
           const ratings = await fetchRatingsForUser(openid)
-          setAggRating(computeAggregatedRating(ratings))
+          const agg = computeAggregatedRating(ratings)
+          setAggRating(agg)
+          const avgRating = agg.count > 0 ? +((agg.skill + agg.punctuality + agg.friendliness) / 3).toFixed(1) : 0
+
+          let postCount = 0
+          try { const myPosts = await fetchMyPosts(); postCount = myPosts.length } catch {}
+          const venueCount = getFavoriteVenues().length
+          setMenuCounts({ matches: realMatches, posts: postCount, venues: venueCount, ratings: agg.count })
+
+          setUser({
+            ...profile,
+            stats: {
+              ...profile.stats,
+              matches: realMatches,
+              rating: avgRating,
+            },
+          })
+        } catch {
+          setUser(profile)
         }
-      } catch {}
+      }
     }
     setLoading(false)
   }
@@ -47,20 +71,23 @@ export default function Profile() {
   const handleLogin = async () => {
     try {
       Taro.showLoading({ title: '登录中...' })
-      await login()
+      const { isNew } = await login()
       setLoggedIn(true)
-
-      try {
-        const res = await Taro.getUserProfile({ desc: '用于完善用户资料' })
-        await updateProfile({
-          nickName: res.userInfo.nickName,
-          avatarUrl: res.userInfo.avatarUrl,
-        })
-      } catch {}
-
       await loadProfile()
       Taro.hideLoading()
-      Taro.showToast({ title: '登录成功', icon: 'success' })
+
+      if (isNew) {
+        Taro.showToast({ title: '登录成功，请完善资料', icon: 'none' })
+        setTimeout(() => Taro.navigateTo({ url: '/pages/edit-profile/index' }), 1000)
+      } else {
+        const profile = await getProfile()
+        if (!profile?.name || profile.name === '球友') {
+          Taro.showToast({ title: '请完善你的资料', icon: 'none' })
+          setTimeout(() => Taro.navigateTo({ url: '/pages/edit-profile/index' }), 1000)
+        } else {
+          Taro.showToast({ title: '登录成功', icon: 'success' })
+        }
+      }
     } catch {
       Taro.hideLoading()
       Taro.showToast({ title: '登录失败', icon: 'none' })
@@ -82,7 +109,7 @@ export default function Profile() {
           <View className="login-avatar-placeholder">
             <Text className="login-emoji">🎾</Text>
           </View>
-          <Text className="login-title">登录约球吧</Text>
+          <Text className="login-title">登录同城拼球</Text>
           <Text className="login-desc">登录后可发布约球、收藏场馆、记录运动数据</Text>
           <View className="login-btn" onClick={handleLogin}>
             <Text>微信一键登录</Text>
@@ -159,10 +186,13 @@ export default function Profile() {
       </View>
 
       <View className="menu-card">
-        {MENU_ITEMS.map((item) => (
+        {MENU_ITEMS.map((item) => {
+          const count = item.countKey ? menuCounts[item.countKey as keyof typeof menuCounts] || 0 : 0
+          return (
           <View key={item.label} className="menu-item" onClick={() => {
             const routes: Record<string, string> = {
               '我的约球': '/pages/my-matches/index',
+              '我的帖子': '/pages/my-posts/index',
               '收藏场馆': '/pages/my-favorites/index',
               '我的评价': '/pages/rating-history/index',
               '运动成就': '/pages/achievements/index',
@@ -175,10 +205,11 @@ export default function Profile() {
             <Text className="menu-icon">{item.icon}</Text>
             <Text className="menu-label">{item.label}</Text>
             <Text className="menu-desc">{item.desc}</Text>
-            {item.badge > 0 && <View className="menu-badge"><Text>{item.badge}</Text></View>}
+            {count > 0 && <View className="menu-badge"><Text>{count}</Text></View>}
             <Text className="menu-arrow">›</Text>
           </View>
-        ))}
+          )
+        })}
       </View>
     </View>
   )

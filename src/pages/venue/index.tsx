@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import Taro, { usePullDownRefresh } from '@tarojs/taro'
 import { View, Text, Image, Input, Picker } from '@tarojs/components'
-import { fetchVenues } from '../../services/venue'
+import { fetchVenues, searchVenues, filterVenuesByArea } from '../../services/venue'
 import { MOCK_VENUES } from '../../data/mock'
 import { getVenueImage } from '../../data/images'
 import type { Venue } from '../../types'
@@ -58,7 +58,7 @@ export default function VenuePage() {
     loadVenues(activeFilter).then(() => Taro.stopPullDownRefresh())
   })
 
-  const handleSearch = () => {
+  const handleSearch = async () => {
     const kw = keyword.trim()
     if (!kw) {
       setSearching(false)
@@ -66,6 +66,11 @@ export default function VenuePage() {
       return
     }
     setSearching(true)
+    try {
+      const results = await searchVenues(kw)
+      setVenues(results)
+      return
+    } catch {}
     const filtered = MOCK_VENUES.filter(v =>
       v.name.includes(kw) || (v.address && v.address.includes(kw)) || v.tags.some(t => t.includes(kw))
     )
@@ -94,7 +99,7 @@ export default function VenuePage() {
     })
   }
 
-  const handleAreaChange = (e) => {
+  const handleAreaChange = async (e) => {
     const selected = AREAS[e.detail.value]
     setArea(selected)
     if (selected === '全城') {
@@ -102,6 +107,11 @@ export default function VenuePage() {
       loadVenues(activeFilter)
     } else {
       setSearching(true)
+      try {
+        const results = await filterVenuesByArea(selected)
+        setVenues(results)
+        return
+      } catch {}
       const filtered = MOCK_VENUES.filter(v => v.address && v.address.includes(selected))
       setVenues(filtered)
     }

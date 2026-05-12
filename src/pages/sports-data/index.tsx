@@ -36,23 +36,43 @@ export default function SportsData() {
           const monday = new Date(now)
           monday.setDate(now.getDate() - mondayOffset)
           monday.setHours(0, 0, 0, 0)
+          const sunday = new Date(monday)
+          sunday.setDate(monday.getDate() + 7)
 
           const hoursPerDay = [0, 0, 0, 0, 0, 0, 0]
           for (const m of joinedMatches) {
             const timeStr = m.time || ''
-            const dayMatch = timeStr.match(/(周[一二三四五六日])/)
-            if (dayMatch) {
-              const dayIndex = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'].indexOf(dayMatch[1])
-              if (dayIndex >= 0) {
+            let dayIndex = -1
+            let hours = 2
+
+            const dateMatch = timeStr.match(/^(\d{4}-\d{2}-\d{2})\s+(\d{1,2}:\d{2})(?:-(\d{1,2}:\d{2}))?/)
+            if (dateMatch) {
+              const matchDate = new Date(dateMatch[1])
+              if (matchDate >= monday && matchDate < sunday) {
+                dayIndex = (matchDate.getDay() + 6) % 7
+                if (dateMatch[2] && dateMatch[3]) {
+                  const [h1, m1] = dateMatch[2].split(':').map(Number)
+                  const [h2, m2] = dateMatch[3].split(':').map(Number)
+                  hours = (h2 + m2 / 60) - (h1 + m1 / 60)
+                  if (hours <= 0) hours = 2
+                }
+              }
+            } else {
+              const weekDayMatch = timeStr.match(/(周[一二三四五六日])/)
+              if (weekDayMatch) {
+                dayIndex = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'].indexOf(weekDayMatch[1])
                 const durationMatch = timeStr.match(/(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})/)
-                let hours = 2
                 if (durationMatch) {
                   const start = parseInt(durationMatch[1]) + parseInt(durationMatch[2]) / 60
                   const end = parseInt(durationMatch[3]) + parseInt(durationMatch[4]) / 60
                   hours = end - start
+                  if (hours <= 0) hours = 2
                 }
-                hoursPerDay[dayIndex] += hours
               }
+            }
+
+            if (dayIndex >= 0) {
+              hoursPerDay[dayIndex] += hours
             }
           }
 

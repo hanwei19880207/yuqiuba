@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Taro, { getCurrentInstance } from '@tarojs/taro'
 import { View, Text, Textarea } from '@tarojs/components'
 import { submitRating } from '../../services/rating'
-import { getOpenid } from '../../services/user'
+import { getOpenid, getProfile } from '../../services/user'
 import type { RatingScores } from '../../types'
 import './index.scss'
 
@@ -36,11 +36,12 @@ export default function RatePage() {
         Taro.showToast({ title: '请先登录', icon: 'none' })
         return
       }
+      const profile = await getProfile()
       await submitRating({
         matchId,
         toOpenid,
-        fromName: '我',
-        fromAvatar: '🎾',
+        fromName: profile?.name || '球友',
+        fromAvatar: profile?.avatar || '🎾',
         toName,
         toAvatar,
         scores,

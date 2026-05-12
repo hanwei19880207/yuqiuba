@@ -1,12 +1,12 @@
 .my-favorites {
   padding: 24rpx;
   min-height: 100vh;
-  background: #FAF9F7;
+  background: #F8F9FA;
 
   .loading {
     padding: 200rpx 0;
     text-align: center;
-    color: #B2BEC3;
+    color: #9A8C98;
     font-size: 28rpx;
   }
 
@@ -17,10 +17,10 @@
     align-items: center;
 
     .empty-icon { font-size: 80rpx; margin-bottom: 24rpx; }
-    .empty-text { font-size: 28rpx; color: #B2BEC3; margin-bottom: 32rpx; }
+    .empty-text { font-size: 28rpx; color: #9A8C98; margin-bottom: 32rpx; }
     .empty-btn {
       padding: 16rpx 48rpx;
-      background: linear-gradient(135deg, #B8D8BA, #7EB8DA);
+      background: linear-gradient(135deg, #2D6A4F, #457B9D);
       border-radius: 9999rpx;
       color: #FFFFFF;
       font-size: 28rpx;
@@ -33,7 +33,7 @@
     border-radius: 20rpx;
     overflow: hidden;
     margin-bottom: 20rpx;
-    box-shadow: 0 4rpx 24rpx rgba(45, 52, 54, 0.04);
+    box-shadow: 0 4rpx 24rpx rgba(26, 26, 46, 0.06);
 
     &__image {
       width: 200rpx;
@@ -52,12 +52,12 @@
     &__name {
       font-size: 28rpx;
       font-weight: 600;
-      color: #2D3436;
+      color: #1A1A2E;
     }
 
     &__address {
       font-size: 24rpx;
-      color: #636E72;
+      color: #4A4E69;
     }
 
     &__meta {
@@ -68,12 +68,12 @@
 
     &__rating {
       font-size: 24rpx;
-      color: #F9D88D;
+      color: #E9C46A;
     }
 
     &__price {
       font-size: 24rpx;
-      color: #7EB8DA;
+      color: #E63946;
       font-weight: 600;
     }
   }

@@ -17,10 +17,14 @@ export default defineAppConfig({
     'pages/sports-data/index',
     'pages/settings/index',
     'pages/messages/index',
+    'pages/create-post/index',
+    'pages/my-posts/index',
+    'pages/edit-post/index',
+    'pages/edit-match/index',
   ],
   tabBar: {
-    color: '#B2BEC3',
-    selectedColor: '#7EB8DA',
+    color: '#9A8C98',
+    selectedColor: '#E63946',
     backgroundColor: '#FFFFFF',
     borderStyle: 'white',
     list: [
@@ -34,8 +38,8 @@ export default defineAppConfig({
   window: {
     backgroundTextStyle: 'light',
     navigationBarBackgroundColor: '#FFFFFF',
-    navigationBarTitleText: '约球吧',
+    navigationBarTitleText: '同城拼球',
     navigationBarTextStyle: 'black',
-    backgroundColor: '#FAF9F7',
+    backgroundColor: '#FFFFFF',
   },
 })

@@ -3,12 +3,16 @@ import Taro, { getCurrentInstance } from '@tarojs/taro'
 import { View, Text, Image } from '@tarojs/components'
 import { fetchMatchById, getUserJoinedMatchIds, joinMatchCloud, completeMatch, isMatchHost, isMatchCompleted } from '../../services/match'
 import { getMyRatingsForMatch } from '../../services/rating'
-import { getOpenid } from '../../services/user'
+import { getOpenid, getProfile, isLoggedIn } from '../../services/user'
 import { getMatchById } from '../../data/mock'
 import { getJoinedMatches, joinMatch as joinMatchLocal } from '../../data/storage'
 import { getMatchImage } from '../../data/images'
 import type { Match } from '../../types'
 import './index.scss'
+
+function isUrl(str: string) {
+  return str && (str.startsWith('http') || str.startsWith('cloud://') || str.startsWith('wxfile://'))
+}
 
 export default function MatchDetail() {
   const [match, setMatch] = useState<Match | null>(null)
@@ -31,18 +35,27 @@ export default function MatchDetail() {
           ])
           if (data) {
             setMatch(data)
-            try {
-              const joinedIds = await getUserJoinedMatchIds()
-              setJoined(joinedIds.includes(id))
-              if (data.status === 'completed') {
+            setUseCloud(true)
+            const myOpenid = getOpenid()
+            if (data.participants?.some(p => p.openid === myOpenid)) {
+              setJoined(true)
+            } else {
+              try {
+                const joinedIds = await getUserJoinedMatchIds()
+                setJoined(joinedIds.includes(id))
+              } catch {}
+            }
+            if (data.status === 'completed') {
+              try {
                 const myRatings = await getMyRatingsForMatch(id)
                 setRatedOpenids(myRatings.map(r => r.toOpenid))
-              }
-            } catch {}
+              } catch {}
+            }
             return
           }
         } catch {}
       }
+      setUseCloud(false)
       const data = getMatchById(id)
       if (data) {
         setMatch(data)
@@ -54,6 +67,16 @@ export default function MatchDetail() {
 
   const handleJoin = async () => {
     if (!match || joined) return
+    const myOpenid = getOpenid()
+    if (myOpenid && match.hostOpenid === myOpenid) {
+      Taro.showToast({ title: '你已是发起人', icon: 'none' })
+      return
+    }
+    if (match.participants?.some(p => p.openid === myOpenid)) {
+      setJoined(true)
+      Taro.showToast({ title: '你已参加', icon: 'none' })
+      return
+    }
     const id = match.id || (match as any)._id
     if (match.spots.current >= match.spots.total) {
       Taro.showToast({ title: '名额已满', icon: 'none' })
@@ -61,8 +84,20 @@ export default function MatchDetail() {
     }
     try {
       if (useCloud) {
-        await joinMatchCloud(id, { name: '我', avatar: '🎾', level: '3.5' })
-        setMatch({ ...match, spots: { ...match.spots, current: match.spots.current + 1 } })
+        let participant = { name: '球友', avatar: '🎾', level: '3.0' }
+        if (isLoggedIn()) {
+          const profile = await getProfile()
+          if (profile) {
+            participant = {
+              name: profile.name || '球友',
+              avatar: profile.avatar || '🎾',
+              level: profile.level?.replace('NTRP ', '') || '3.0',
+            }
+          }
+        }
+        await joinMatchCloud(id, participant)
+        const newParticipants = [...(match.participants || []), { ...participant, id: myOpenid, openid: myOpenid }]
+        setMatch({ ...match, spots: { ...match.spots, current: match.spots.current + 1 }, participants: newParticipants })
         setJoined(true)
         Taro.showToast({ title: '加入成功！', icon: 'success' })
         return
@@ -86,6 +121,12 @@ export default function MatchDetail() {
     }
   }
 
+  const handleEdit = () => {
+    if (!match) return
+    const id = match.id || (match as any)._id
+    Taro.navigateTo({ url: `/pages/edit-match/index?matchId=${id}` })
+  }
+
   const handleRate = (participant: { openid?: string; name: string; avatar: string }) => {
     if (!match || !participant.openid) return
     const matchId = match.id || (match as any)._id
@@ -105,7 +146,8 @@ export default function MatchDetail() {
   const levelClass = match.level === '初级' ? 'beginner' : match.level === '中级' ? 'mid' : 'advanced'
   const emptySlots = match.spots.total - (match.participants?.length || 0)
   const completed = isMatchCompleted(match)
-  const canComplete = useCloud && isMatchHost(match) && !completed
+  const isHost = useCloud && isMatchHost(match)
+  const canComplete = isHost && !completed
   const myOpenid = getOpenid()
 
   return (
@@ -127,7 +169,11 @@ export default function MatchDetail() {
         )}
 
         <View className="match-detail__host-card">
-          <View className="host-avatar-lg" />
+          {isUrl(match.hostAvatar || '') ? (
+            <Image className="host-avatar-lg host-avatar-img" src={match.hostAvatar!} mode="aspectFill" />
+          ) : (
+            <View className="host-avatar-lg"><Text>{match.hostAvatar || '🎾'}</Text></View>
+          )}
           <View className="host-info">
             <Text className="host-name">{match.host}</Text>
             <Text className="host-rating">NTRP {match.hostLevel}</Text>
@@ -176,7 +222,13 @@ export default function MatchDetail() {
           <View className="participants-grid">
             {match.participants?.map(p => (
               <View key={p.id || p.openid} className="participant">
-                <View className="participant-avatar"><Text>{p.avatar}</Text></View>
+                <View className="participant-avatar">
+                  {isUrl(p.avatar) ? (
+                    <Image className="participant-avatar-img" src={p.avatar} mode="aspectFill" />
+                  ) : (
+                    <Text>{p.avatar || '🎾'}</Text>
+                  )}
+                </View>
                 <Text className="participant-name">{p.name}</Text>
                 <Text className="participant-level">{p.level}</Text>
                 {completed && p.openid && p.openid !== myOpenid && (
@@ -189,7 +241,7 @@ export default function MatchDetail() {
                 )}
               </View>
             ))}
-            {Array.from({ length: emptySlots }).map((_, i) => (
+            {Array.from({ length: emptySlots > 0 ? emptySlots : 0 }).map((_, i) => (
               <View key={`empty-${i}`} className="participant participant--empty">
                 <View className="participant-avatar participant-avatar--empty"><Text>?</Text></View>
                 <Text className="participant-name">等你加入</Text>
@@ -200,7 +252,16 @@ export default function MatchDetail() {
       </View>
 
       <View className="match-detail__bar">
-        {canComplete ? (
+        {isHost && !completed ? (
+          <>
+            <View className="bar-btn bar-btn--edit" onClick={handleEdit}>
+              <Text>编辑约球</Text>
+            </View>
+            <View className="bar-btn bar-btn--complete" onClick={handleComplete}>
+              <Text>完成比赛</Text>
+            </View>
+          </>
+        ) : canComplete ? (
           <View className="bar-btn bar-btn--complete" onClick={handleComplete}>
             <Text>完成比赛</Text>
           </View>

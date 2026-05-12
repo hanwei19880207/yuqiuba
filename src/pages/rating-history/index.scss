@@ -1,13 +1,13 @@
 .rating-history {
   min-height: 100vh;
-  background: #FAF9F7;
+  background: #F8F9FA;
   padding: 24rpx 32rpx;
 
   .loading {
     display: flex;
     justify-content: center;
     padding: 100rpx 0;
-    color: #B2BEC3;
+    color: #9A8C98;
   }
 
   .empty-state {
@@ -23,7 +23,7 @@
 
     .empty-text {
       font-size: 28rpx;
-      color: #B2BEC3;
+      color: #9A8C98;
     }
   }
 
@@ -47,7 +47,7 @@
         width: 72rpx;
         height: 72rpx;
         border-radius: 50%;
-        background: linear-gradient(135deg, #B8D8BA, #7EB8DA);
+        background: linear-gradient(135deg, #2D6A4F, #457B9D);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -62,13 +62,13 @@
       .target-name {
         font-size: 28rpx;
         font-weight: 600;
-        color: #2D3436;
+        color: #1A1A2E;
         display: block;
       }
 
       .target-time {
         font-size: 22rpx;
-        color: #B2BEC3;
+        color: #9A8C98;
       }
     }
 
@@ -84,13 +84,13 @@
 
         .score-label {
           font-size: 24rpx;
-          color: #636E72;
+          color: #4A4E69;
         }
 
         .score-value {
           font-size: 28rpx;
           font-weight: 600;
-          color: #7EB8DA;
+          color: #E63946;
         }
       }
     }
@@ -101,7 +101,7 @@
       background: #F8F8F8;
       border-radius: 12rpx;
       font-size: 24rpx;
-      color: #636E72;
+      color: #4A4E69;
     }
   }
 }

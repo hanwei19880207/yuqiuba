@@ -29,10 +29,19 @@ export async function getProfile(): Promise<User | null> {
   const { data } = await usersCollection().where({ _openid: openid }).get()
   if (data.length > 0) {
     const user = data[0] as any
+    let avatarUrl = user.avatarUrl || ''
+    if (avatarUrl.startsWith('cloud://')) {
+      try {
+        const res = await Taro.cloud.getTempFileURL({ fileList: [avatarUrl] })
+        if (res.fileList && res.fileList[0] && res.fileList[0].tempFileURL) {
+          avatarUrl = res.fileList[0].tempFileURL
+        }
+      } catch {}
+    }
     const profile: User = {
       id: user._id,
       name: user.nickName || '球友',
-      avatar: user.avatarUrl || '',
+      avatar: avatarUrl,
       level: user.level || 'NTRP 2.5',
       bio: user.bio || '',
       stats: user.stats || { matches: 0, rating: 0, friends: 0, badges: 0 },

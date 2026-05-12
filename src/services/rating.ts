@@ -1,5 +1,6 @@
 import { ratingsCollection } from './db'
 import { getOpenid } from './user'
+import { createNotification } from './notification'
 import type { PeerRating, RatingScores, AggregatedRating } from '../types'
 
 export async function submitRating(params: {
@@ -32,6 +33,7 @@ export async function submitRating(params: {
       createdAt: new Date().toISOString(),
     },
   })
+  createNotification(params.toOpenid, 'system', '你收到了新评价', `${params.fromName} 对你进行了评价`, params.matchId).catch(() => {})
 }
 
 export async function getMyRatingsForMatch(matchId: string): Promise<PeerRating[]> {

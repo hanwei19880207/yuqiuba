@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import Taro, { usePullDownRefresh, useReachBottom } from '@tarojs/taro'
 import { View, Text, Image, Input } from '@tarojs/components'
-import { fetchPosts, getUserLikedPostIds, likePost } from '../../services/post'
+import { fetchPosts, getUserLikedPostIds, likePost, searchPosts, searchPostsByTag } from '../../services/post'
 import { getPosts, MOCK_POSTS } from '../../data/mock'
 import { getLikedPosts, toggleLikePost } from '../../data/storage'
 import { getPostImage } from '../../data/images'
@@ -75,7 +75,7 @@ export default function Discover() {
     loadPosts(next)
   })
 
-  const handleSearch = () => {
+  const handleSearch = async () => {
     const kw = keyword.trim()
     if (!kw) {
       setSearching(false)
@@ -83,6 +83,12 @@ export default function Discover() {
       return
     }
     setSearching(true)
+    try {
+      const results = await searchPosts(kw)
+      setPosts(results)
+      setHasMore(false)
+      return
+    } catch {}
     const allPosts = MOCK_POSTS
     const filtered = allPosts.filter(p =>
       p.title.includes(kw) || p.author.includes(kw) || (p.content && p.content.includes(kw))
@@ -108,7 +114,7 @@ export default function Discover() {
     setLikedIds(getLikedPosts())
   }
 
-  const handleTopicTap = (idx: number) => {
+  const handleTopicTap = async (idx: number) => {
     setActiveChip(idx)
     if (idx === 0) {
       setSearching(false)
@@ -118,6 +124,12 @@ export default function Discover() {
     }
     const topic = TOPICS[idx].replace('#', '')
     setSearching(true)
+    try {
+      const results = await searchPostsByTag(topic)
+      setPosts(results)
+      setHasMore(false)
+      return
+    } catch {}
     const filtered = MOCK_POSTS.filter(p =>
       p.title.includes(topic) || (p.content && p.content.includes(topic)) || p.tags?.includes(topic)
     )
@@ -137,7 +149,11 @@ export default function Discover() {
         <Text className="feed-card__title">{card.title}</Text>
         <View className="feed-card__meta">
           <View className="feed-card__author">
-            <Text className="feed-card__avatar">{card.avatar}</Text>
+            {card.avatar && (card.avatar.startsWith('cloud://') || card.avatar.startsWith('http')) ? (
+              <Image className="feed-card__avatar-img" src={card.avatar} mode="aspectFill" />
+            ) : (
+              <Text className="feed-card__avatar">{card.avatar}</Text>
+            )}
             <Text className="feed-card__name">{card.author}</Text>
           </View>
           <View
@@ -199,6 +215,10 @@ export default function Discover() {
           <Text>— 已经到底啦 —</Text>
         </View>
       )}
+
+      <View className="fab-btn" onClick={() => Taro.navigateTo({ url: '/pages/create-post/index' })}>
+        <Text className="fab-icon">+</Text>
+      </View>
     </View>
   )
 }

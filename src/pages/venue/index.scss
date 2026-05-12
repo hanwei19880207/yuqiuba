@@ -9,7 +9,7 @@
     margin: 24rpx;
     background: #FFFFFF;
     border-radius: 9999rpx;
-    box-shadow: 0 2rpx 16rpx rgba(45, 52, 54, 0.04);
+    box-shadow: 0 2rpx 16rpx rgba(26, 26, 46, 0.06);
 
     .search-icon {
       font-size: 28rpx;
@@ -19,16 +19,16 @@
     .search-input {
       flex: 1;
       font-size: 28rpx;
-      color: #2D3436;
+      color: #1A1A2E;
     }
 
     .search-location {
       flex-shrink: 0;
       padding: 6rpx 16rpx;
-      background: #EFF6EF;
+      background: #E8F5E9;
       border-radius: 9999rpx;
       font-size: 22rpx;
-      color: #7CB68E;
+      color: #2D6A4F;
     }
   }
 
@@ -46,7 +46,7 @@
       border-radius: 20rpx;
 
       &--active {
-        background: #EDF4F8;
+        background: #FDE8EA;
       }
 
       .qf-icon {
@@ -55,11 +55,11 @@
 
       .qf-label {
         font-size: 22rpx;
-        color: #636E72;
+        color: #4A4E69;
       }
 
       &--active .qf-label {
-        color: #7EB8DA;
+        color: #E63946;
         font-weight: 600;
       }
     }
@@ -76,7 +76,7 @@
     background: #FFFFFF;
     border-radius: 24rpx;
     overflow: hidden;
-    box-shadow: 0 4rpx 24rpx rgba(45, 52, 54, 0.04);
+    box-shadow: 0 4rpx 24rpx rgba(26, 26, 46, 0.06);
 
     &__hero {
       position: relative;
@@ -111,18 +111,18 @@
       .badge-score {
         font-size: 32rpx;
         font-weight: 700;
-        color: #7EB8DA;
+        color: #E63946;
       }
 
       .badge-label {
         font-size: 20rpx;
-        color: #636E72;
+        color: #4A4E69;
       }
     }
 
     &__hot {
       padding: 6rpx 16rpx;
-      background: rgba(244, 167, 187, 0.9);
+      background: rgba(244, 162, 97, 0.9);
       border-radius: 9999rpx;
       font-size: 22rpx;
       color: #FFFFFF;
@@ -136,7 +136,7 @@
       display: block;
       font-size: 32rpx;
       font-weight: 700;
-      color: #2D3436;
+      color: #1A1A2E;
       margin-bottom: 20rpx;
     }
 
@@ -153,7 +153,7 @@
 
         .rating-label {
           font-size: 22rpx;
-          color: #B2BEC3;
+          color: #9A8C98;
           width: 72rpx;
           flex-shrink: 0;
         }
@@ -161,21 +161,21 @@
         .rating-bar {
           flex: 1;
           height: 12rpx;
-          background: #F0EDEB;
+          background: #E8E8E8;
           border-radius: 9999rpx;
           overflow: hidden;
 
           .rating-fill {
             height: 100%;
-            background: #7EB8DA;
+            background: #E63946;
             border-radius: 9999rpx;
 
             &--green {
-              background: #B8D8BA;
+              background: #2D6A4F;
             }
 
             &--blue {
-              background: #C3B1E1;
+              background: #457B9D;
             }
           }
         }
@@ -183,7 +183,7 @@
         .rating-num {
           font-size: 24rpx;
           font-weight: 700;
-          color: #2D3436;
+          color: #1A1A2E;
           width: 56rpx;
           text-align: right;
           flex-shrink: 0;
@@ -198,10 +198,10 @@
 
       .v-tag {
         padding: 6rpx 16rpx;
-        background: #EFF6EF;
+        background: #E8F5E9;
         border-radius: 10rpx;
         font-size: 22rpx;
-        color: #7CB68E;
+        color: #2D6A4F;
       }
     }
 
@@ -210,7 +210,7 @@
       justify-content: space-between;
       align-items: center;
       padding-top: 20rpx;
-      border-top: 2rpx solid #F0EDEB;
+      border-top: 2rpx solid #E8E8E8;
 
       .footer-info {
         display: flex;
@@ -219,7 +219,7 @@
         .venue-distance,
         .venue-reviews {
           font-size: 22rpx;
-          color: #B2BEC3;
+          color: #9A8C98;
         }
       }
 
@@ -231,18 +231,18 @@
         .venue-price {
           font-size: 34rpx;
           font-weight: 700;
-          color: #7EB8DA;
+          color: #E63946;
         }
 
         .venue-price-unit {
           font-size: 22rpx;
-          color: #B2BEC3;
+          color: #9A8C98;
           margin-right: 16rpx;
         }
 
         .book-btn {
           padding: 12rpx 32rpx;
-          background: #B8D8BA;
+          background: #2D6A4F;
           border-radius: 9999rpx;
           color: #FFFFFF;
           font-size: 24rpx;
@@ -256,6 +256,6 @@
     padding: 80rpx 0;
     text-align: center;
     font-size: 28rpx;
-    color: #B2BEC3;
+    color: #9A8C98;
   }
 }

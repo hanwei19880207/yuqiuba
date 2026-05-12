@@ -16,12 +16,8 @@ export default function MyMatches() {
     const load = async () => {
       try {
         const ids = await getUserJoinedMatchIds()
-        const results: Match[] = []
-        for (const id of ids) {
-          const m = await fetchMatchById(id)
-          if (m) results.push(m)
-        }
-        setMatches(results)
+        const results = await Promise.all(ids.map(id => fetchMatchById(id).catch(() => null)))
+        setMatches(results.filter((m): m is Match => m !== null))
       } catch {
         const localIds = getJoinedMatches()
         setMatches(MOCK_MATCHES.filter(m => localIds.includes(m.id)))

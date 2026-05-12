@@ -10,7 +10,7 @@
     background: #FFFFFF;
     border-radius: 9999rpx;
     margin-bottom: 20rpx;
-    box-shadow: 0 2rpx 16rpx rgba(45, 52, 54, 0.04);
+    box-shadow: 0 2rpx 16rpx rgba(26, 26, 46, 0.06);
 
     .search-icon {
       font-size: 28rpx;
@@ -20,7 +20,7 @@
     .search-input {
       flex: 1;
       font-size: 28rpx;
-      color: #2D3436;
+      color: #1A1A2E;
     }
 
     .msg-icon {
@@ -34,7 +34,7 @@
     padding: 120rpx 0;
     text-align: center;
     font-size: 28rpx;
-    color: #B2BEC3;
+    color: #9A8C98;
   }
 
   .topic-row {
@@ -49,13 +49,13 @@
       background: #FFFFFF;
       border-radius: 9999rpx;
       font-size: 24rpx;
-      color: #636E72;
-      border: 2rpx solid #F0EDEB;
+      color: #4A4E69;
+      border: 2rpx solid #E8E8E8;
 
       &--active {
-        background: #EDF4F8;
-        color: #7EB8DA;
-        border-color: #7EB8DA;
+        background: #FDE8EA;
+        color: #E63946;
+        border-color: #E63946;
       }
     }
   }
@@ -76,7 +76,7 @@
     background: #FFFFFF;
     border-radius: 20rpx;
     overflow: hidden;
-    box-shadow: 0 4rpx 24rpx rgba(45, 52, 54, 0.04);
+    box-shadow: 0 4rpx 24rpx rgba(26, 26, 46, 0.06);
 
     &__image {
       width: 100%;
@@ -91,7 +91,7 @@
       display: block;
       font-size: 26rpx;
       font-weight: 600;
-      color: #2D3436;
+      color: #1A1A2E;
       line-height: 1.4;
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -116,9 +116,15 @@
       font-size: 24rpx;
     }
 
+    &__avatar-img {
+      width: 36rpx;
+      height: 36rpx;
+      border-radius: 9999rpx;
+    }
+
     &__name {
       font-size: 20rpx;
-      color: #B2BEC3;
+      color: #9A8C98;
     }
 
     &__likes {
@@ -128,19 +134,19 @@
 
       .like-icon {
         font-size: 22rpx;
-        color: #F4A7BB;
+        color: #F4A261;
       }
 
       .like-count {
         font-size: 20rpx;
-        color: #B2BEC3;
+        color: #9A8C98;
       }
 
       &--active .like-icon {
-        color: #E74C6F;
+        color: #E63946;
       }
       &--active .like-count {
-        color: #E74C6F;
+        color: #E63946;
       }
     }
   }
@@ -149,6 +155,27 @@
     text-align: center;
     padding: 32rpx 0;
     font-size: 24rpx;
-    color: #B2BEC3;
+    color: #9A8C98;
+  }
+
+  .fab-btn {
+    position: fixed;
+    right: 32rpx;
+    bottom: calc(160rpx + env(safe-area-inset-bottom));
+    width: 96rpx;
+    height: 96rpx;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #E63946, #C1121F);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8rpx 24rpx rgba(230, 57, 70, 0.4);
+    z-index: 100;
+
+    .fab-icon {
+      font-size: 48rpx;
+      color: #FFFFFF;
+      line-height: 1;
+    }
   }
 }

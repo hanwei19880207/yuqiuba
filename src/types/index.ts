@@ -34,6 +34,7 @@ export interface Match {
   level: '初级' | '中级' | '高级'
   host: string
   hostLevel: string
+  hostAvatar?: string
   hostOpenid?: string
   location: string
   time: string

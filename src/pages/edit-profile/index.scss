@@ -46,7 +46,7 @@
       display: block;
       font-size: 28rpx;
       font-weight: 600;
-      color: #2D3436;
+      color: #1A1A2E;
       margin-bottom: 12rpx;
     }
 
@@ -55,10 +55,10 @@
       height: 84rpx;
       padding: 0 24rpx;
       background: #FFFFFF;
-      border: 2rpx solid #F0EDEB;
+      border: 2rpx solid #E8E8E8;
       border-radius: 20rpx;
       font-size: 28rpx;
-      color: #2D3436;
+      color: #1A1A2E;
     }
 
     .form-textarea {
@@ -66,10 +66,10 @@
       min-height: 160rpx;
       padding: 20rpx 24rpx;
       background: #FFFFFF;
-      border: 2rpx solid #F0EDEB;
+      border: 2rpx solid #E8E8E8;
       border-radius: 20rpx;
       font-size: 28rpx;
-      color: #2D3436;
+      color: #1A1A2E;
     }
 
     .form-picker {
@@ -78,15 +78,15 @@
       align-items: center;
       padding: 0 24rpx;
       background: #FFFFFF;
-      border: 2rpx solid #F0EDEB;
+      border: 2rpx solid #E8E8E8;
       border-radius: 20rpx;
 
       .picker-text {
         font-size: 28rpx;
-        color: #B2BEC3;
+        color: #9A8C98;
 
         &--selected {
-          color: #2D3436;
+          color: #1A1A2E;
         }
       }
     }
@@ -101,12 +101,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #7EB8DA, #C3B1E1);
+    background: linear-gradient(135deg, #E63946, #C1121F);
     border-radius: 9999rpx;
     color: #FFFFFF;
     font-size: 32rpx;
     font-weight: 600;
-    box-shadow: 0 8rpx 32rpx rgba(126, 184, 218, 0.3);
+    box-shadow: 0 8rpx 32rpx rgba(230, 57, 70, 0.3);
 
     &--disabled {
       opacity: 0.6;
