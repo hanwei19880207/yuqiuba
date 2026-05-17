@@ -67,6 +67,7 @@ const VENUES = [
     phone: '010-84376699',
     openHours: '08:00-22:00',
     facilities: ['淋浴', '更衣室', '停车场', '球拍租赁', '教练服务', '餐厅', 'Pro Shop', '理疗室'],
+    status: 'approved',
   },
   {
     name: '光彩体育馆网球场',
@@ -79,6 +80,7 @@ const VENUES = [
     phone: '010-67210011',
     openHours: '07:00-22:00',
     facilities: ['淋浴', '更衣室', '停车场', '教练服务'],
+    status: 'approved',
   },
   {
     name: '望京南湖网球馆',
@@ -91,6 +93,7 @@ const VENUES = [
     phone: '010-64783322',
     openHours: '07:00-23:00',
     facilities: ['淋浴', '更衣室', '空调', '球拍租赁'],
+    status: 'approved',
   },
   {
     name: '朝阳公园网球中心',
@@ -103,6 +106,7 @@ const VENUES = [
     phone: '010-65953603',
     openHours: '06:30-21:00',
     facilities: ['更衣室', '饮水机', '教练服务', '红土场'],
+    status: 'approved',
   },
   {
     name: '奥林匹克森林公园网球场',
@@ -115,6 +119,7 @@ const VENUES = [
     phone: '010-84376588',
     openHours: '06:00-21:30',
     facilities: ['更衣室', '停车场', '饮水机'],
+    status: 'approved',
   },
   {
     name: '天坛体育活动中心',
@@ -127,6 +132,7 @@ const VENUES = [
     phone: '010-67028088',
     openHours: '06:00-21:00',
     facilities: ['更衣室', '饮水机'],
+    status: 'approved',
   },
   {
     name: '匠心之轮网球俱乐部',
@@ -139,6 +145,7 @@ const VENUES = [
     phone: '010-80467788',
     openHours: '08:00-22:00',
     facilities: ['淋浴', '更衣室', 'VIP休息室', '停车场', '球拍租赁', '教练服务', '餐厅', 'Pro Shop', '理疗室', '泳池'],
+    status: 'approved',
   },
   {
     name: '中关村网球场',
@@ -151,8 +158,80 @@ const VENUES = [
     phone: '010-62528899',
     openHours: '07:00-21:00',
     facilities: ['饮水机', '停车场'],
+    status: 'approved',
   },
 ]
+
+// ============ 场地（Courts）============
+// venueIndex maps to VENUES array index; venueId filled at insert time
+const COURTS_TEMPLATE = [
+  // 国家网球中心 (idx 0) - 4 courts
+  { venueIdx: 0, name: '1号场', surface: '硬地', indoor: true, sortOrder: 1 },
+  { venueIdx: 0, name: '2号场', surface: '硬地', indoor: true, sortOrder: 2 },
+  { venueIdx: 0, name: '3号场', surface: '硬地', indoor: false, sortOrder: 3 },
+  { venueIdx: 0, name: '钻石场', surface: '硬地', indoor: false, sortOrder: 4 },
+  // 光彩体育馆 (idx 1) - 3 courts
+  { venueIdx: 1, name: '1号场', surface: '硬地', indoor: true, sortOrder: 1 },
+  { venueIdx: 1, name: '2号场', surface: '硬地', indoor: true, sortOrder: 2 },
+  { venueIdx: 1, name: '3号场', surface: '硬地', indoor: true, sortOrder: 3 },
+  // 望京南湖 (idx 2) - 2 courts
+  { venueIdx: 2, name: '1号场', surface: '硬地', indoor: true, sortOrder: 1 },
+  { venueIdx: 2, name: '2号场', surface: '硬地', indoor: true, sortOrder: 2 },
+  // 朝阳公园 (idx 3) - 3 courts
+  { venueIdx: 3, name: '1号场', surface: '红土', indoor: false, sortOrder: 1 },
+  { venueIdx: 3, name: '2号场', surface: '红土', indoor: false, sortOrder: 2 },
+  { venueIdx: 3, name: '3号场', surface: '硬地', indoor: false, sortOrder: 3 },
+  // 奥森 (idx 4) - 2 courts
+  { venueIdx: 4, name: '1号场', surface: '硬地', indoor: false, sortOrder: 1 },
+  { venueIdx: 4, name: '2号场', surface: '硬地', indoor: false, sortOrder: 2 },
+  // 天坛 (idx 5) - 2 courts
+  { venueIdx: 5, name: '1号场', surface: '硬地', indoor: false, sortOrder: 1 },
+  { venueIdx: 5, name: '2号场', surface: '硬地', indoor: false, sortOrder: 2 },
+  // 匠心之轮 (idx 6) - 3 courts
+  { venueIdx: 6, name: 'A号场', surface: '硬地', indoor: true, sortOrder: 1 },
+  { venueIdx: 6, name: 'B号场', surface: '硬地', indoor: true, sortOrder: 2 },
+  { venueIdx: 6, name: '室外场', surface: '硬地', indoor: false, sortOrder: 3 },
+  // 中关村 (idx 7) - 2 courts
+  { venueIdx: 7, name: '1号场', surface: '硬地', indoor: false, sortOrder: 1 },
+  { venueIdx: 7, name: '2号场', surface: '硬地', indoor: false, sortOrder: 2 },
+]
+
+const SLOT_TIMES = [
+  { start: '08:00', end: '10:00' },
+  { start: '10:00', end: '12:00' },
+  { start: '14:00', end: '16:00' },
+  { start: '16:00', end: '18:00' },
+  { start: '19:00', end: '21:00' },
+]
+
+const VENUE_PRICE_MAP = [300, 200, 140, 160, 120, 110, 560, 90]
+
+function generateSlots(venueIds, courtRecords) {
+  const slots = []
+  const now = new Date()
+  for (let d = 0; d < 7; d++) {
+    const dt = new Date(now)
+    dt.setDate(dt.getDate() + d)
+    const dateStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
+    for (const court of courtRecords) {
+      for (let t = 0; t < SLOT_TIMES.length; t++) {
+        const isLocked = (d * courtRecords.length * SLOT_TIMES.length + t) % 7 === 0
+        slots.push({
+          venueId: court.venueId,
+          courtId: court._id,
+          courtName: court.name,
+          date: dateStr,
+          startTime: SLOT_TIMES[t].start,
+          endTime: SLOT_TIMES[t].end,
+          price: VENUE_PRICE_MAP[court.venueIdx] || 150,
+          status: isLocked ? 'locked' : 'available',
+          lockedByMatchId: null,
+        })
+      }
+    }
+  }
+  return slots
+}
 
 // ============ 约球活动 ============
 const MATCHES = [
@@ -537,12 +616,29 @@ async function clearCollection(name) {
   return deleted
 }
 
+async function validateAdminToken(token) {
+  if (!token) return null
+  const { data } = await db.collection('admin_sessions')
+    .where({ token, status: 'confirmed' })
+    .orderBy('confirmedAt', 'desc')
+    .limit(1)
+    .get()
+  if (data.length === 0) return null
+  const session = data[0]
+  const age = Date.now() - new Date(session.confirmedAt).getTime()
+  if (age > 24 * 3600 * 1000) return null
+  return session.openid
+}
+
 // ============ 主函数 ============
 exports.main = async (event, context) => {
+  const admin = await validateAdminToken(event && event.token)
+  if (!admin) return { errCode: 401, errMsg: '仅管理员可灌入数据' }
+
   const results = { cleared: {}, inserted: {} }
 
   // 1. 清空旧数据
-  const collections = ['posts', 'matches', 'venues', 'users', 'ratings', 'user_actions']
+  const collections = ['posts', 'matches', 'venues', 'users', 'ratings', 'user_actions', 'venue_courts', 'venue_slots']
   for (const name of collections) {
     results.cleared[name] = await clearCollection(name)
   }
@@ -555,11 +651,37 @@ exports.main = async (event, context) => {
   }
   results.inserted.users = USERS.length
 
-  // 3. 写入场馆
+  // 3. 写入场馆（记录IDs）
+  const venueIds = []
   for (const venue of VENUES) {
-    await db.collection('venues').add({ data: venue })
+    const res = await db.collection('venues').add({ data: venue })
+    venueIds.push(res._id)
   }
   results.inserted.venues = VENUES.length
+
+  // 3.5 写入场地（courts）
+  const courtRecords = []
+  for (const ct of COURTS_TEMPLATE) {
+    const courtData = {
+      venueId: venueIds[ct.venueIdx],
+      name: ct.name,
+      surface: ct.surface,
+      indoor: ct.indoor,
+      sortOrder: ct.sortOrder,
+    }
+    const res = await db.collection('venue_courts').add({ data: courtData })
+    courtRecords.push({ _id: res._id, venueId: venueIds[ct.venueIdx], venueIdx: ct.venueIdx, name: ct.name })
+  }
+  results.inserted.venue_courts = courtRecords.length
+
+  // 3.6 写入时段（slots）
+  const allSlots = generateSlots(venueIds, courtRecords)
+  let slotCount = 0
+  for (const slot of allSlots) {
+    await db.collection('venue_slots').add({ data: slot })
+    slotCount++
+  }
+  results.inserted.venue_slots = slotCount
 
   // 4. 写入约球活动，记录已完成场次的ID
   const completedMatchIds = []

@@ -7,18 +7,45 @@ import { getOpenid, getProfile, isLoggedIn } from '../../services/user'
 import { getMatchById } from '../../data/mock'
 import { getJoinedMatches, joinMatch as joinMatchLocal } from '../../data/storage'
 import { getMatchImage } from '../../data/images'
+import { resolveCloudFileUrls } from '../../services/cloud-file'
+
+async function resolveMatchAssets(m: Match): Promise<Match> {
+  const ids: string[] = []
+  if (m.image && m.image.startsWith('cloud://')) ids.push(m.image)
+  if (m.hostAvatar && m.hostAvatar.startsWith('cloud://')) ids.push(m.hostAvatar)
+  ;(m.participants || []).forEach(p => { if (p.avatar && p.avatar.startsWith('cloud://')) ids.push(p.avatar) })
+  if (ids.length === 0) return m
+  const resolved = await resolveCloudFileUrls(ids)
+  const map: Record<string, string> = {}
+  ids.forEach((id, i) => { if (resolved[i]) map[id] = resolved[i] })
+  const fix = (v?: string) => {
+    if (!v) return v
+    if (v.startsWith('cloud://')) return map[v] || ''
+    if (v.startsWith('https://')) return v
+    return v.length <= 4 ? v : ''
+  }
+  return {
+    ...m,
+    image: fix(m.image),
+    hostAvatar: fix(m.hostAvatar),
+    participants: (m.participants || []).map(p => ({ ...p, avatar: fix(p.avatar) || '' })),
+  }
+}
+import { createPayOrder, requestPayment, getCommissionConfig, calcTotalWithCommission } from '../../services/payment'
 import type { Match } from '../../types'
 import './index.scss'
 
 function isUrl(str: string) {
-  return str && (str.startsWith('http') || str.startsWith('cloud://') || str.startsWith('wxfile://'))
+  return !!str && (str.startsWith('https://') || str.startsWith('cloud://'))
 }
 
 export default function MatchDetail() {
   const [match, setMatch] = useState<Match | null>(null)
   const [joined, setJoined] = useState(false)
+  const [joining, setJoining] = useState(false)
   const [useCloud, setUseCloud] = useState(true)
   const [ratedOpenids, setRatedOpenids] = useState<string[]>([])
+  const [commConfig, setCommConfig] = useState<{ commissionType: string; commissionValue: number }>({ commissionType: 'percent', commissionValue: 5 })
 
   useEffect(() => {
     const params = getCurrentInstance().router?.params
@@ -27,6 +54,7 @@ export default function MatchDetail() {
     const source = params?.source
 
     const load = async () => {
+      getCommissionConfig().then(setCommConfig).catch(() => {})
       if (source !== 'mock') {
         try {
           const data = await Promise.race([
@@ -34,7 +62,8 @@ export default function MatchDetail() {
             new Promise<null>((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000)),
           ])
           if (data) {
-            setMatch(data)
+            const resolved = await resolveMatchAssets(data)
+            setMatch(resolved)
             setUseCloud(true)
             const myOpenid = getOpenid()
             if (data.participants?.some(p => p.openid === myOpenid)) {
@@ -66,7 +95,7 @@ export default function MatchDetail() {
   }, [])
 
   const handleJoin = async () => {
-    if (!match || joined) return
+    if (!match || joined || joining) return
     const myOpenid = getOpenid()
     if (myOpenid && match.hostOpenid === myOpenid) {
       Taro.showToast({ title: '你已是发起人', icon: 'none' })
@@ -82,6 +111,30 @@ export default function MatchDetail() {
       Taro.showToast({ title: '名额已满', icon: 'none' })
       return
     }
+
+    setJoining(true)
+
+    if (match.paymentRequired && match.perPersonFee) {
+      try {
+        const res = await createPayOrder('join', { matchId: id })
+        if (res.errCode && res.errCode !== 0) throw new Error(res.errMsg)
+        const paid = await requestPayment(res.payment)
+        if (!paid) {
+          Taro.showToast({ title: '支付已取消', icon: 'none' })
+          setJoining(false)
+          return
+        }
+        const newParticipants = [...(match.participants || []), { id: myOpenid, openid: myOpenid, name: '球友', avatar: '🎾', level: '3.0' }]
+        setMatch({ ...match, spots: { ...match.spots, current: match.spots.current + 1 }, participants: newParticipants })
+        setJoined(true)
+        Taro.showToast({ title: '支付成功，已加入！', icon: 'success' })
+      } catch (e: any) {
+        Taro.showToast({ title: e.message || '支付失败', icon: 'none' })
+      }
+      setJoining(false)
+      return
+    }
+
     try {
       if (useCloud) {
         let participant = { name: '球友', avatar: '🎾', level: '3.0' }
@@ -100,6 +153,7 @@ export default function MatchDetail() {
         setMatch({ ...match, spots: { ...match.spots, current: match.spots.current + 1 }, participants: newParticipants })
         setJoined(true)
         Taro.showToast({ title: '加入成功！', icon: 'success' })
+        setJoining(false)
         return
       }
     } catch {}
@@ -107,6 +161,7 @@ export default function MatchDetail() {
     setMatch({ ...match, spots: { ...match.spots, current: match.spots.current + 1 } })
     setJoined(true)
     Taro.showToast({ title: '加入成功！', icon: 'success' })
+    setJoining(false)
   }
 
   const handleComplete = async () => {
@@ -182,10 +237,17 @@ export default function MatchDetail() {
         </View>
 
         <View className="match-detail__info">
-          <View className="info-row">
+          <View className="info-row" onClick={() => {
+            if (match.venueId) {
+              Taro.navigateTo({ url: `/pages/venue-detail/index?id=${match.venueId}` })
+            }
+          }}>
             <Text className="info-icon">📍</Text>
             <Text className="info-label">地点</Text>
-            <Text className="info-value">{match.location}</Text>
+            <Text className={`info-value ${match.venueId ? 'info-value--link' : ''}`}>
+              {match.venueName ? `${match.venueName}${match.courtName ? ' · ' + match.courtName : ''}` : match.location}
+            </Text>
+            {match.venueId && <Text className="info-arrow">›</Text>}
           </View>
           <View className="info-row">
             <Text className="info-icon">🕐</Text>
@@ -195,7 +257,12 @@ export default function MatchDetail() {
           <View className="info-row">
             <Text className="info-icon">💰</Text>
             <Text className="info-label">费用</Text>
-            <Text className="info-value">¥{match.fee}/人</Text>
+            <Text className="info-value">
+              {match.venuePrice
+                ? `¥${Math.ceil(match.venuePrice / match.spots.total)}/人`
+                : `¥${match.fee}/人`
+              }
+            </Text>
           </View>
           <View className="info-row">
             <Text className="info-icon">👥</Text>
@@ -203,6 +270,26 @@ export default function MatchDetail() {
             <Text className="info-value">{match.spots.current}/{match.spots.total}人</Text>
           </View>
         </View>
+
+        {match.venuePrice && (
+          <View className="match-detail__fee-card">
+            <Text className="fee-card-title">费用分摊</Text>
+            <View className="fee-card-row">
+              <Text className="fee-card-label">场地总价</Text>
+              <Text className="fee-card-value">¥{match.venuePrice}</Text>
+            </View>
+            <View className="fee-card-row">
+              <Text className="fee-card-label">预计人数</Text>
+              <Text className="fee-card-value">{match.spots.total}人</Text>
+            </View>
+            <View className="fee-card-divider" />
+            <View className="fee-card-row fee-card-row--total">
+              <Text className="fee-card-label">人均约</Text>
+              <Text className="fee-card-value fee-card-value--total">¥{Math.ceil(match.venuePrice / match.spots.total)}</Text>
+            </View>
+            <Text className="fee-card-note">{match.paymentRequired ? '加入时在线支付，含平台服务费' : '费用线下AA，到场后与球友结算'}</Text>
+          </View>
+        )}
 
         <View className="match-detail__tags">
           {match.tags.map(tag => (
@@ -268,14 +355,14 @@ export default function MatchDetail() {
         ) : (
           <>
             <View className="bar-price">
-              <Text className="price-amount">¥{match.fee}</Text>
+              <Text className="price-amount">¥{match.paymentRequired && match.perPersonFee ? (match.perPersonFee / 100).toFixed(0) : match.venuePrice ? Math.ceil(match.venuePrice / match.spots.total) : match.fee}</Text>
               <Text className="price-unit">/人</Text>
             </View>
             <View
-              className={`bar-btn ${joined ? 'bar-btn--joined' : ''} ${match.spots.current >= match.spots.total ? 'bar-btn--full' : ''}`}
+              className={`bar-btn ${joined ? 'bar-btn--joined' : ''} ${match.spots.current >= match.spots.total ? 'bar-btn--full' : ''} ${joining ? 'bar-btn--disabled' : ''}`}
               onClick={handleJoin}
             >
-              <Text>{joined ? '已加入' : match.spots.current >= match.spots.total ? '名额已满' : '加入约球'}</Text>
+              <Text>{joined ? '已加入' : match.spots.current >= match.spots.total ? '名额已满' : joining ? '处理中...' : match.paymentRequired ? '支付加入' : '加入约球'}</Text>
             </View>
           </>
         )}

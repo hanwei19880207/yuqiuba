@@ -9,9 +9,15 @@ const config = {
   },
   sourceRoot: 'src',
   outputRoot: 'dist',
-  plugins: ['@tarojs/plugin-platform-weapp'],
+  plugins: ['@tarojs/plugin-platform-weapp', '@tarojs/plugin-platform-h5'],
   defineConstants: {},
-  copy: { patterns: [], options: {} },
+  copy: {
+    patterns: [
+      { from: 'src/assets/images/', to: 'dist/assets/images/' },
+      { from: 'src/assets/icons/', to: 'dist/assets/icons/' },
+    ],
+    options: {},
+  },
   framework: 'react',
   compiler: 'webpack5',
   mini: {
@@ -23,6 +29,13 @@ const config = {
   h5: {
     publicPath: '/',
     staticDirectory: 'static',
+    router: {
+      mode: 'browser',
+    },
+    devServer: {
+      port: 10086,
+      host: 'localhost',
+    },
     postcss: {
       autoprefixer: { enable: true, config: {} },
     },

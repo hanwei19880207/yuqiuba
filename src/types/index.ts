@@ -44,6 +44,18 @@ export interface Match {
   description?: string
   participants?: Participant[]
   status?: 'upcoming' | 'completed'
+  venueId?: string
+  courtId?: string
+  slotId?: string
+  venueName?: string
+  courtName?: string
+  slotDate?: string
+  slotTime?: string
+  venuePrice?: number
+  paymentRequired?: boolean
+  hostOrderId?: string
+  perPersonFee?: number
+  paidCount?: number
 }
 
 export interface Venue {
@@ -63,6 +75,35 @@ export interface Venue {
   images?: string[]
   latitude?: number
   longitude?: number
+  status?: 'approved' | 'pending' | 'rejected'
+  ownerOpenid?: string
+  contactPerson?: string
+  description?: string
+  rejectReason?: string
+  reviewedAt?: string
+  reviewedBy?: string
+}
+
+export interface Court {
+  id: string
+  venueId: string
+  name: string
+  surface?: string
+  indoor?: boolean
+  sortOrder?: number
+}
+
+export interface VenueSlot {
+  id: string
+  venueId: string
+  courtId: string
+  courtName: string
+  date: string
+  startTime: string
+  endTime: string
+  price: number
+  status: 'available' | 'locked' | 'used'
+  lockedByMatchId?: string
 }
 
 export interface User {
@@ -72,6 +113,7 @@ export interface User {
   level: string
   bio: string
   stats: { matches: number; rating: number; friends: number; badges: number }
+  bgImage?: string
 }
 
 export interface PublishForm {
@@ -108,4 +150,39 @@ export interface AggregatedRating {
   punctuality: number
   friendliness: number
   count: number
+}
+
+export interface PaymentOrder {
+  _id?: string
+  id?: string
+  matchId: string
+  userId: string
+  type: 'host_pay' | 'join_pay'
+  outTradeNo: string
+  transactionId?: string
+  totalFee: number
+  venueFee: number
+  commissionFee: number
+  status: 'pending' | 'paid' | 'refunded' | 'closed'
+  refundNo?: string
+  refundedAt?: string
+  createdAt?: string
+  paidAt?: string
+}
+
+export interface PlatformConfig {
+  _id?: string
+  key: string
+  commissionType: 'percent' | 'fixed'
+  commissionValue: number
+  updatedAt?: string
+}
+
+export interface Wallet {
+  _id?: string
+  openid: string
+  balance: number
+  totalEarned: number
+  totalWithdrawn: number
+  updatedAt?: string
 }

@@ -1,0 +1,108 @@
+.admin-confirm {
+  min-height: 100vh;
+  background: #F8F9FA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48rpx;
+
+  &__card {
+    width: 100%;
+    background: #FFFFFF;
+    border-radius: 24rpx;
+    padding: 60rpx 40rpx;
+    box-shadow: 0 8rpx 40rpx rgba(26, 26, 46, 0.08);
+
+    .title {
+      display: block;
+      text-align: center;
+      font-size: 34rpx;
+      font-weight: 700;
+      color: #1A1A2E;
+      margin-bottom: 48rpx;
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16rpx;
+      margin-bottom: 32rpx;
+    }
+
+    .user-avatar {
+      width: 120rpx;
+      height: 120rpx;
+      border-radius: 9999rpx;
+      background: #F5F5F5;
+
+      &--emoji {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 56rpx;
+      }
+    }
+
+    .user-name {
+      font-size: 30rpx;
+      font-weight: 600;
+      color: #1A1A2E;
+    }
+
+    .hint {
+      display: block;
+      text-align: center;
+      font-size: 26rpx;
+      color: #9A8C98;
+      margin-bottom: 48rpx;
+    }
+
+    .confirm-btn {
+      height: 96rpx;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1D3557, #457B9D);
+      border-radius: 9999rpx;
+      color: #FFFFFF;
+      font-size: 32rpx;
+      font-weight: 600;
+
+      &--disabled {
+        opacity: 0.6;
+      }
+    }
+
+    .result-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24rpx;
+
+      .result-icon {
+        font-size: 80rpx;
+      }
+
+      .result-text {
+        font-size: 30rpx;
+        font-weight: 600;
+        color: #1A1A2E;
+      }
+
+      .result-hint {
+        font-size: 26rpx;
+        color: #9A8C98;
+      }
+
+      .retry-btn {
+        margin-top: 24rpx;
+        padding: 16rpx 48rpx;
+        background: #E63946;
+        border-radius: 9999rpx;
+        color: #FFFFFF;
+        font-size: 28rpx;
+      }
+    }
+  }
+}

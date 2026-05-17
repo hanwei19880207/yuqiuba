@@ -1,17 +1,24 @@
-import { useEffect, PropsWithChildren } from 'react'
+import { PropsWithChildren } from 'react'
 import Taro from '@tarojs/taro'
+import { CLOUD_ENV_ID } from './config/cloud'
 import './app.scss'
 
-function App({ children }: PropsWithChildren) {
-  useEffect(() => {
-    if (Taro.cloud) {
-      Taro.cloud.init({
-        env: 'cloud1-d2getwu7qca6f2767',
-        traceUser: true,
-      })
+let cloudInitialized = false
+function initCloudOnce() {
+  if (cloudInitialized) return
+  if (process.env.TARO_ENV === 'weapp' && Taro.cloud) {
+    try {
+      Taro.cloud.init({ env: CLOUD_ENV_ID, traceUser: true })
+      cloudInitialized = true
+    } catch (e) {
+      console.error('cloud.init failed', e)
     }
-  }, [])
+  }
+}
 
+initCloudOnce()
+
+function App({ children }: PropsWithChildren) {
   return <>{children}</>
 }
 

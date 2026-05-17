@@ -34,3 +34,11 @@ export function actionsCollection() {
 export function ratingsCollection() {
   return getDb().collection('ratings')
 }
+
+export function venueCourtsCollection() {
+  return getDb().collection('venue_courts')
+}
+
+export function venueSlotsCollection() {
+  return getDb().collection('venue_slots')
+}

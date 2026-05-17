@@ -5,20 +5,33 @@ import { login, getProfile, isLoggedIn, getOpenid } from '../../services/user'
 import { fetchRatingsForUser, computeAggregatedRating } from '../../services/rating'
 import { fetchMyPosts } from '../../services/post'
 import { actionsCollection } from '../../services/db'
+import { resolveCloudFileUrls } from '../../services/cloud-file'
 import { getBookmarkedPosts, getFavoriteVenues } from '../../data/storage'
 import type { User, AggregatedRating } from '../../types'
 import './index.scss'
 
-const avatarImg = 'https://images.unsplash.com/photo-1548920168-70d61248a912?w=200&q=80'
+const defaultAvatar = '/assets/images/avatar.jpg'
 
-const MENU_ITEMS = [
-  { icon: '🎾', label: '我的约球', desc: '查看参与的活动', countKey: 'matches' },
-  { icon: '📝', label: '我的帖子', desc: '发布的动态', countKey: 'posts' },
-  { icon: '📍', label: '收藏场馆', desc: '收藏的场馆', countKey: 'venues' },
-  { icon: '⭐', label: '我的评价', desc: '评价记录', countKey: 'ratings' },
-  { icon: '🏆', label: '运动成就', desc: '徽章和成就', countKey: '' },
-  { icon: '📊', label: '运动数据', desc: '运动统计', countKey: '' },
-  { icon: '⚙️', label: '设置', desc: '', countKey: '' },
+async function resolveCloudUrls<T extends { avatar?: string; bgImage?: string }>(profile: T): Promise<T> {
+  const ids = [profile.avatar || '', profile.bgImage || '']
+  const [avatar, bgImage] = await resolveCloudFileUrls(ids)
+  return { ...profile, avatar, bgImage }
+}
+
+const avatarImg = defaultAvatar
+
+const GRID_ITEMS = [
+  { icon: '🎾', label: '我的约球', countKey: 'matches', route: '/pages/my-matches/index' },
+  { icon: '📝', label: '我的帖子', countKey: 'posts', route: '/pages/my-posts/index' },
+  { icon: '📍', label: '收藏场馆', countKey: 'venues', route: '/pages/my-favorites/index' },
+  { icon: '⭐', label: '收藏帖子', countKey: 'bookmarks', route: '/pages/bookmarked-posts/index' },
+]
+
+const LIST_ITEMS = [
+  { icon: '💰', label: '我的钱包', route: '/pages/wallet/index' },
+  { icon: '🏆', label: '运动成就', route: '/pages/achievements/index' },
+  { icon: '📊', label: '运动数据', route: '/pages/sports-data/index' },
+  { icon: '⚙️', label: '设置', route: '/pages/settings/index' },
 ]
 
 export default function Profile() {
@@ -26,18 +39,25 @@ export default function Profile() {
   const [loggedIn, setLoggedIn] = useState(false)
   const [loading, setLoading] = useState(true)
   const [aggRating, setAggRating] = useState<AggregatedRating>({ skill: 0, punctuality: 0, friendliness: 0, count: 0 })
-  const [menuCounts, setMenuCounts] = useState({ matches: 0, posts: 0, venues: 0, ratings: 0 })
+  const [menuCounts, setMenuCounts] = useState({ matches: 0, posts: 0, venues: 0, bookmarks: 0 })
+  const [isAdmin, setIsAdmin] = useState(false)
 
   const loadProfile = async () => {
     setLoading(true)
-    if (isLoggedIn()) {
-      setLoggedIn(true)
-      const profile = await getProfile()
-      if (profile) {
-        try {
-          const openid = getOpenid()
-          const { data: joins } = await actionsCollection().where({ type: 'join' }).get()
-          const realMatches = joins.length
+    try {
+      if (isLoggedIn()) {
+        setLoggedIn(true)
+        const profile = await getProfile()
+        if (profile) {
+          try {
+            const openid = getOpenid()
+            const { data: joins } = await actionsCollection().where({ type: 'join' }).get()
+            const realMatches = joins.length
+
+            try {
+              const adminRes = await Taro.cloud.callFunction({ name: 'admin-auth', data: { action: 'checkAdmin' } }) as any
+              setIsAdmin(adminRes.result?.isAdmin === true)
+            } catch { setIsAdmin(false) }
           const ratings = await fetchRatingsForUser(openid)
           const agg = computeAggregatedRating(ratings)
           setAggRating(agg)
@@ -46,21 +66,25 @@ export default function Profile() {
           let postCount = 0
           try { const myPosts = await fetchMyPosts(); postCount = myPosts.length } catch {}
           const venueCount = getFavoriteVenues().length
-          setMenuCounts({ matches: realMatches, posts: postCount, venues: venueCount, ratings: agg.count })
+          const bookmarkCount = getBookmarkedPosts().length
+          setMenuCounts({ matches: realMatches, posts: postCount, venues: venueCount, bookmarks: bookmarkCount })
 
+          const resolved = await resolveCloudUrls(profile)
           setUser({
-            ...profile,
+            ...resolved,
             stats: {
-              ...profile.stats,
+              ...resolved.stats,
               matches: realMatches,
               rating: avgRating,
             },
           })
         } catch {
-          setUser(profile)
+          const resolved = await resolveCloudUrls(profile)
+          setUser(resolved)
         }
       }
     }
+    } catch {}
     setLoading(false)
   }
 
@@ -109,7 +133,7 @@ export default function Profile() {
           <View className="login-avatar-placeholder">
             <Text className="login-emoji">🎾</Text>
           </View>
-          <Text className="login-title">登录同城拼球</Text>
+          <Text className="login-title">登录来拼球</Text>
           <Text className="login-desc">登录后可发布约球、收藏场馆、记录运动数据</Text>
           <View className="login-btn" onClick={handleLogin}>
             <Text>微信一键登录</Text>
@@ -129,18 +153,23 @@ export default function Profile() {
   return (
     <View className="profile">
       <View className="profile-card">
-        <View className="profile-bg" />
+        {user?.bgImage ? (
+          <Image className="profile-bg profile-bg--image" src={user.bgImage} mode="aspectFill" />
+        ) : (
+          <View className="profile-bg profile-bg--gradient" />
+        )}
+        <View className="profile-overlay" />
+        <View className="edit-btn" onClick={() => Taro.navigateTo({ url: '/pages/edit-profile/index' })}><Text>编辑资料</Text></View>
         <View className="profile-info">
           <Image className="profile-avatar" src={user?.avatar || avatarImg} mode="aspectFill" />
           <View className="profile-detail">
             <Text className="profile-name">{user?.name || '球友'}</Text>
             <View className="profile-tags">
-              <View className="p-tag p-tag--level"><Text>{user?.level || 'NTRP 2.5'}</Text></View>
-              <View className="p-tag p-tag--active"><Text>活跃球友</Text></View>
+              <View className="p-tag"><Text>{user?.level || 'NTRP 2.5'}</Text></View>
+              <View className="p-tag"><Text>活跃球友</Text></View>
             </View>
             <Text className="profile-bio">{user?.bio || '热爱网球，享受每一次击球的快感'}</Text>
           </View>
-          <View className="edit-btn" onClick={() => Taro.navigateTo({ url: '/pages/edit-profile/index' })}><Text>编辑资料</Text></View>
         </View>
 
         <View className="stats-grid">
@@ -185,32 +214,54 @@ export default function Profile() {
         </View>
       </View>
 
-      <View className="menu-card">
-        {MENU_ITEMS.map((item) => {
-          const count = item.countKey ? menuCounts[item.countKey as keyof typeof menuCounts] || 0 : 0
+      <View className="quick-grid">
+        {GRID_ITEMS.map(item => {
+          const count = menuCounts[item.countKey as keyof typeof menuCounts] || 0
           return (
-          <View key={item.label} className="menu-item" onClick={() => {
-            const routes: Record<string, string> = {
-              '我的约球': '/pages/my-matches/index',
-              '我的帖子': '/pages/my-posts/index',
-              '收藏场馆': '/pages/my-favorites/index',
-              '我的评价': '/pages/rating-history/index',
-              '运动成就': '/pages/achievements/index',
-              '运动数据': '/pages/sports-data/index',
-              '设置': '/pages/settings/index',
-            }
-            const url = routes[item.label]
-            if (url) Taro.navigateTo({ url })
-          }}>
-            <Text className="menu-icon">{item.icon}</Text>
-            <Text className="menu-label">{item.label}</Text>
-            <Text className="menu-desc">{item.desc}</Text>
-            {count > 0 && <View className="menu-badge"><Text>{count}</Text></View>}
-            <Text className="menu-arrow">›</Text>
-          </View>
+            <View key={item.label} className="grid-item" onClick={() => Taro.navigateTo({ url: item.route })}>
+              <Text className="grid-item__icon">{item.icon}</Text>
+              <Text className="grid-item__count">{count}</Text>
+              <Text className="grid-item__label">{item.label}</Text>
+            </View>
           )
         })}
       </View>
+
+      <View className="menu-card">
+        {LIST_ITEMS.map(item => (
+          <View key={item.label} className="menu-item" onClick={() => Taro.navigateTo({ url: item.route })}>
+            <Text className="menu-icon">{item.icon}</Text>
+            <Text className="menu-label">{item.label}</Text>
+            <Text className="menu-arrow">›</Text>
+          </View>
+        ))}
+      </View>
+
+      <View className="venue-register-link" onClick={() => Taro.navigateTo({ url: '/pages/my-venues/index' })}>
+        <Text>我的场馆 / 申请入驻 ›</Text>
+      </View>
+
+      {isAdmin && (
+        <View className="admin-entry" onClick={async () => {
+          try {
+            Taro.showLoading({ title: '进入后台...' })
+            const res = await Taro.cloud.callFunction({ name: 'admin-auth', data: { action: 'directLogin' } }) as any
+            Taro.hideLoading()
+            if (res.result?.token) {
+              Taro.setStorageSync('admin_token', res.result.token)
+              Taro.navigateTo({ url: '/pages/admin/dashboard/index' })
+            } else {
+              Taro.showToast({ title: '权限验证失败', icon: 'none' })
+            }
+          } catch {
+            Taro.hideLoading()
+            Taro.showToast({ title: '进入后台失败', icon: 'none' })
+          }
+        }}>
+          <Text className="admin-entry__icon">🔧</Text>
+          <Text className="admin-entry__text">管理后台</Text>
+        </View>
+      )}
     </View>
   )
 }

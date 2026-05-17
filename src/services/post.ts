@@ -1,4 +1,3 @@
-import Taro from '@tarojs/taro'
 import { postsCollection, actionsCollection, getDb } from './db'
 import { getOpenid } from './user'
 import { createNotification } from './notification'
@@ -28,53 +27,19 @@ function normalizePost(raw: any): Post {
   }
 }
 
-async function resolveCloudUrls(posts: Post[]): Promise<Post[]> {
-  const fileIds: string[] = []
-  for (const p of posts) {
-    if (p.avatar && p.avatar.startsWith('cloud://')) fileIds.push(p.avatar)
-    if (p.image && p.image.startsWith('cloud://')) fileIds.push(p.image)
-    for (const c of p.comments || []) {
-      if (c.avatar && c.avatar.startsWith('cloud://')) fileIds.push(c.avatar)
-    }
-  }
-  if (fileIds.length === 0) return posts
-  const unique = [...new Set(fileIds)]
-  const urlMap = new Map<string, string>()
-  try {
-    const res = await Taro.cloud.getTempFileURL({ fileList: unique })
-    for (const f of res.fileList) {
-      if (f.tempFileURL) urlMap.set(f.fileID, f.tempFileURL)
-    }
-  } catch {}
-  if (urlMap.size === 0) return posts
-  const resolve = (url: string) => urlMap.get(url) || url
-  return posts.map(p => ({
-    ...p,
-    avatar: p.avatar ? resolve(p.avatar) : p.avatar,
-    image: p.image ? resolve(p.image) : p.image,
-    comments: (p.comments || []).map(c => ({
-      ...c,
-      avatar: c.avatar ? resolve(c.avatar) : c.avatar,
-    })),
-  }))
-}
-
 export async function fetchPosts(page: number, pageSize = 6): Promise<Post[]> {
   const { data } = await postsCollection()
     .orderBy('createdAt', 'desc')
     .skip((page - 1) * pageSize)
     .limit(pageSize)
     .get()
-  const posts = (data as any[]).map(normalizePost)
-  return resolveCloudUrls(posts)
+  return (data as any[]).map(normalizePost)
 }
 
 export async function fetchPostById(id: string): Promise<Post | null> {
   const { data } = await postsCollection().doc(id).get()
   if (!data) return null
-  const post = normalizePost(data)
-  const [resolved] = await resolveCloudUrls([post])
-  return resolved
+  return normalizePost(data)
 }
 
 export async function likePost(postId: string): Promise<boolean> {
@@ -147,8 +112,7 @@ export async function searchPosts(keyword: string): Promise<Post[]> {
     .orderBy('createdAt', 'desc')
     .limit(20)
     .get()
-  const posts = (data as any[]).map(normalizePost)
-  return resolveCloudUrls(posts)
+  return (data as any[]).map(normalizePost)
 }
 
 export async function searchPostsByTag(tag: string): Promise<Post[]> {
@@ -157,8 +121,7 @@ export async function searchPostsByTag(tag: string): Promise<Post[]> {
     .orderBy('createdAt', 'desc')
     .limit(20)
     .get()
-  const posts = (data as any[]).map(normalizePost)
-  return resolveCloudUrls(posts)
+  return (data as any[]).map(normalizePost)
 }
 
 export async function createPost(postData: { title: string; content: string; image?: string; author: string; avatar: string; tags?: string[] }): Promise<string> {
@@ -183,8 +146,7 @@ export async function fetchMyPosts(): Promise<Post[]> {
     .orderBy('createdAt', 'desc')
     .limit(50)
     .get()
-  const posts = (data as any[]).map(normalizePost)
-  return resolveCloudUrls(posts)
+  return (data as any[]).map(normalizePost)
 }
 
 export async function deletePost(postId: string): Promise<void> {

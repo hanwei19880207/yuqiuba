@@ -2,11 +2,44 @@ import { useState, useEffect } from 'react'
 import Taro, { usePullDownRefresh } from '@tarojs/taro'
 import { View, Text, Image } from '@tarojs/components'
 import { fetchMatches, getUserJoinedMatchIds, joinMatchCloud } from '../../services/match'
+import { resolveCloudFileUrls } from '../../services/cloud-file'
 import { MOCK_MATCHES } from '../../data/mock'
 import { getJoinedMatches, joinMatch as joinMatchLocal } from '../../data/storage'
 import { getMatchImage } from '../../data/images'
 import type { Match } from '../../types'
 import './index.scss'
+
+const isImageUrl = (s: string) => !!s && (s.startsWith('https://') || s.startsWith('cloud://'))
+
+function sanitizeImage(v: string | undefined): string {
+  if (!v) return ''
+  if (v.startsWith('https://') || v.startsWith('cloud://')) return v
+  return ''
+}
+
+async function resolveMatchAssets(matches: Match[]): Promise<Match[]> {
+  const cleaned = matches.map(m => ({
+    ...m,
+    image: sanitizeImage(m.image),
+    hostAvatar: m.hostAvatar && (m.hostAvatar.startsWith('https://') || m.hostAvatar.startsWith('cloud://'))
+      ? m.hostAvatar
+      : (m.hostAvatar && m.hostAvatar.length <= 4 ? m.hostAvatar : ''),
+  }))
+  const ids: string[] = []
+  cleaned.forEach(m => {
+    if (m.image && m.image.startsWith('cloud://')) ids.push(m.image)
+    if (m.hostAvatar && m.hostAvatar.startsWith('cloud://')) ids.push(m.hostAvatar)
+  })
+  if (ids.length === 0) return cleaned
+  const resolved = await resolveCloudFileUrls(ids)
+  const map: Record<string, string> = {}
+  ids.forEach((id, i) => { if (resolved[i]) map[id] = resolved[i] })
+  return cleaned.map(m => ({
+    ...m,
+    image: m.image && map[m.image] ? map[m.image] : (m.image && m.image.startsWith('cloud://') ? '' : m.image),
+    hostAvatar: m.hostAvatar && map[m.hostAvatar] ? map[m.hostAvatar] : (m.hostAvatar && m.hostAvatar.startsWith('cloud://') ? '' : m.hostAvatar),
+  }))
+}
 
 const FILTERS = [
   { label: '全部', value: '全部' },
@@ -29,7 +62,8 @@ export default function MatchPage() {
           new Promise<Match[]>((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000)),
         ])
         if (data.length === 0 && filter === '全部') throw new Error('empty')
-        setMatches(data)
+        const resolved = await resolveMatchAssets(data)
+        setMatches(resolved)
         return
       }
     } catch {
@@ -142,7 +176,13 @@ export default function MatchPage() {
                 </View>
 
                 <View className="match-card__host">
-                  <View className="host-avatar" />
+                  {isImageUrl(m.hostAvatar || '') ? (
+                    <Image className="host-avatar host-avatar--img" src={m.hostAvatar!} mode="aspectFill" />
+                  ) : m.hostAvatar ? (
+                    <View className="host-avatar host-avatar--emoji"><Text>{m.hostAvatar}</Text></View>
+                  ) : (
+                    <View className="host-avatar" />
+                  )}
                   <Text className="host-name">{m.host}</Text>
                   <Text className="host-level">NTRP {m.hostLevel}</Text>
                 </View>
@@ -150,7 +190,7 @@ export default function MatchPage() {
                 <View className="match-card__info">
                   <View className="info-row">
                     <Text className="info-icon">📍</Text>
-                    <Text className="info-text">{m.location}</Text>
+                    <Text className="info-text">{m.venueName || m.location}</Text>
                   </View>
                   <View className="info-row">
                     <Text className="info-icon">🕐</Text>
@@ -166,7 +206,7 @@ export default function MatchPage() {
 
                 <View className="match-card__footer">
                   <View className="footer-left">
-                    <Text className="fee">¥{m.fee}</Text>
+                    <Text className="fee">¥{m.venuePrice ? Math.ceil(m.venuePrice / m.spots.total) : m.fee}</Text>
                     <Text className="fee-unit">/人</Text>
                   </View>
                   <View className="footer-right">
@@ -175,12 +215,19 @@ export default function MatchPage() {
                     </View>
                     <Text className="spots-text">{m.spots.current}/{m.spots.total}人</Text>
                   </View>
-                  <View
-                    className={`join-btn ${joinedIds.includes(id) ? 'join-btn--joined' : ''}`}
-                    onClick={(e) => handleJoin(e, m)}
-                  >
-                    <Text>{joinedIds.includes(id) ? '已加入' : '加入'}</Text>
-                  </View>
+                  {(() => {
+                    const myOpenid = Taro.getStorageSync('openid') || ''
+                    const isHost = m.hostOpenid === myOpenid
+                    const isJoined = joinedIds.includes(id) || m.participants?.some(p => p.openid === myOpenid)
+                    return (
+                      <View
+                        className={`join-btn ${isHost || isJoined ? 'join-btn--joined' : ''}`}
+                        onClick={(e) => !isHost && !isJoined && handleJoin(e, m)}
+                      >
+                        <Text>{isHost ? '我发起的' : isJoined ? '已加入' : '加入'}</Text>
+                      </View>
+                    )
+                  })()}
                 </View>
               </View>
             </View>

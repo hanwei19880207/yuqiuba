@@ -31,7 +31,24 @@ const VENUES = [
   { name: '中网钻石球场', rating: 9.5, reviews: 312, distance: '6.5km', price: 200, tags: ['专业', '顶级', '国际赛事'], scores: { env: 9.8, service: 9.5, value: 8.2 }, address: '朝阳区林萃路2号国家网球中心内', phone: '010-84376700', openHours: '09:00-21:00', facilities: ['淋浴', '更衣室', 'VIP休息室', '停车场', '球拍租赁', '教练服务', '餐厅', 'Pro Shop', '理疗室'] },
 ]
 
+async function validateAdminToken(token) {
+  if (!token) return null
+  const { data } = await db.collection('admin_sessions')
+    .where({ token, status: 'confirmed' })
+    .orderBy('confirmedAt', 'desc')
+    .limit(1)
+    .get()
+  if (data.length === 0) return null
+  const session = data[0]
+  const age = Date.now() - new Date(session.confirmedAt).getTime()
+  if (age > 24 * 3600 * 1000) return null
+  return session.openid
+}
+
 exports.main = async (event, context) => {
+  const admin = await validateAdminToken(event && event.token)
+  if (!admin) return { errCode: 401, errMsg: '仅管理员可灌入数据' }
+
   const results = { posts: 0, matches: 0, venues: 0 }
 
   for (const post of POSTS) {

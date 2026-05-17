@@ -2,10 +2,40 @@ import { useState, useEffect } from 'react'
 import Taro, { usePullDownRefresh } from '@tarojs/taro'
 import { View, Text, Image, Input, Picker } from '@tarojs/components'
 import { fetchVenues, searchVenues, filterVenuesByArea } from '../../services/venue'
+import { resolveCloudFileUrls } from '../../services/cloud-file'
 import { MOCK_VENUES } from '../../data/mock'
 import { getVenueImage } from '../../data/images'
 import type { Venue } from '../../types'
 import './index.scss'
+
+function cleanImageRef(v: any): string {
+  if (typeof v !== 'string' || !v) return ''
+  if (v.startsWith('cloud://') || v.startsWith('https://')) return v
+  return ''
+}
+
+async function resolveVenueAssets(venues: Venue[]): Promise<Venue[]> {
+  const cleaned = venues.map(v => ({
+    ...v,
+    image: cleanImageRef(v.image),
+    images: Array.isArray(v.images) ? v.images.map(cleanImageRef).filter(Boolean) : v.images,
+  }))
+  const ids: string[] = []
+  cleaned.forEach(v => {
+    if (v.image && v.image.startsWith('cloud://')) ids.push(v.image)
+    if (v.images) v.images.forEach(img => { if (img.startsWith('cloud://')) ids.push(img) })
+  })
+  if (ids.length === 0) return cleaned
+  const resolved = await resolveCloudFileUrls(ids)
+  const map: Record<string, string> = {}
+  ids.forEach((id, i) => { if (resolved[i]) map[id] = resolved[i] })
+  const fix = (v: string) => v.startsWith('cloud://') ? (map[v] || '') : v
+  return cleaned.map(v => ({
+    ...v,
+    image: v.image ? fix(v.image) : v.image,
+    images: v.images ? v.images.map(fix).filter(Boolean) : v.images,
+  }))
+}
 
 const QUICK_FILTERS = [
   { icon: '🏟️', label: '全部', value: '全部' },
@@ -33,7 +63,8 @@ export default function VenuePage() {
           new Promise<Venue[]>((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000)),
         ])
         if (data.length === 0 && filter === '全部') throw new Error('empty')
-        setVenues(data)
+        const resolved = await resolveVenueAssets(data)
+        setVenues(resolved)
         return
       }
     } catch {
@@ -68,7 +99,7 @@ export default function VenuePage() {
     setSearching(true)
     try {
       const results = await searchVenues(kw)
-      setVenues(results)
+      setVenues(await resolveVenueAssets(results))
       return
     } catch {}
     const filtered = MOCK_VENUES.filter(v =>
@@ -109,7 +140,7 @@ export default function VenuePage() {
       setSearching(true)
       try {
         const results = await filterVenuesByArea(selected)
-        setVenues(results)
+        setVenues(await resolveVenueAssets(results))
         return
       } catch {}
       const filtered = MOCK_VENUES.filter(v => v.address && v.address.includes(selected))

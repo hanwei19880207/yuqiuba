@@ -1,8 +1,10 @@
 {
   "miniprogramRoot": "dist/",
   "cloudfunctionRoot": "cloud/",
-  "projectname": "yuqiuba",
-  "appid": "wx39b63398dacdabe3",
+  "cloudfunctionTemplateRoot": "cloud/",
+  "cloudbaseRoot": "cloud/",
+  "projectname": "laipinqiu",
+  "appid": "wxc69192885ba1e0d2",
   "setting": {
     "urlCheck": false,
     "es6": false,

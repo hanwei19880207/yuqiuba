@@ -7,13 +7,14 @@ import { getLikedPosts, toggleLikePost, getBookmarkedPosts, toggleBookmarkPost }
 import { getPostImage } from '../../data/images'
 import { isLoggedIn, getProfile, getOpenid } from '../../services/user'
 import type { Post } from '../../types'
-import heartIcon from '../../assets/icons/heart.png'
-import heartActiveIcon from '../../assets/icons/heart-active.png'
-import commentIcon from '../../assets/icons/comment.png'
-import starIcon from '../../assets/icons/star.png'
-import starActiveIcon from '../../assets/icons/star-active.png'
-import shareIcon from '../../assets/icons/share.png'
 import './index.scss'
+
+const heartIcon = '/assets/icons/heart.png'
+const heartActiveIcon = '/assets/icons/heart-active.png'
+const commentIcon = '/assets/icons/comment.png'
+const starIcon = '/assets/icons/star.png'
+const starActiveIcon = '/assets/icons/star-active.png'
+const shareIcon = '/assets/icons/share.png'
 
 export default function PostDetail() {
   const [post, setPost] = useState<Post | null>(null)

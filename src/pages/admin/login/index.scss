@@ -1,0 +1,80 @@
+.admin-login {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1D3557, #457B9D);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48rpx;
+
+  &__card {
+    width: 100%;
+    max-width: 640rpx;
+    background: #FFFFFF;
+    border-radius: 24rpx;
+    padding: 60rpx 40rpx;
+    box-shadow: 0 16rpx 64rpx rgba(0, 0, 0, 0.15);
+
+    .title {
+      display: block;
+      text-align: center;
+      font-size: 36rpx;
+      font-weight: 700;
+      color: #1D3557;
+      margin-bottom: 48rpx;
+    }
+
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24rpx;
+    }
+
+    .qr-image {
+      width: 400rpx;
+      height: 400rpx;
+      border-radius: 16rpx;
+    }
+
+    .qr-fallback {
+      padding: 32rpx;
+      background: #F5F5F5;
+      border-radius: 16rpx;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8rpx;
+
+      .qr-fallback-text {
+        font-size: 24rpx;
+        color: #9A8C98;
+      }
+
+      .qr-scene {
+        font-size: 20rpx;
+        color: #E63946;
+        word-break: break-all;
+        margin-top: 12rpx;
+      }
+    }
+
+    .qr-hint {
+      font-size: 26rpx;
+      color: #9A8C98;
+    }
+
+    .success-icon {
+      font-size: 80rpx;
+    }
+
+    .refresh-btn {
+      margin-top: 16rpx;
+      padding: 16rpx 48rpx;
+      background: #457B9D;
+      border-radius: 9999rpx;
+      color: #FFFFFF;
+      font-size: 28rpx;
+      font-weight: 600;
+    }
+  }
+}

@@ -134,6 +134,19 @@
         height: 48rpx;
         border-radius: 9999rpx;
         background: linear-gradient(135deg, #A8DADC, #457B9D);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28rpx;
+
+        &--img {
+          background: transparent;
+        }
+
+        &--emoji {
+          background: #F1FAEE;
+        }
       }
 
       .host-name {

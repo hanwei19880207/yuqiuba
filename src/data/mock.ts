@@ -1,14 +1,14 @@
-import type { Post, Match, Venue, User } from '../types'
+import type { Post, Match, Venue, User, Court, VenueSlot } from '../types'
 
-const tennisCourt1 = 'https://images.unsplash.com/photo-1572854252129-a18ce4979ff4?w=800&q=80'
-const tennisCourt2 = 'https://images.unsplash.com/photo-1567220720374-a67f33b2a6b9?w=800&q=80'
-const tennisPlayer1 = 'https://images.unsplash.com/photo-1709403552725-97e0ba206cb8?w=800&q=80'
-const tennisBall = 'https://images.unsplash.com/photo-1585500198661-a2c94143964d?w=800&q=80'
-const tennisRacket = 'https://images.unsplash.com/photo-1602211844066-d3bb556e983b?w=800&q=80'
-const tennisDoubles = 'https://images.unsplash.com/photo-1624046271230-3de4a809550c?w=800&q=80'
-const venue1 = 'https://images.unsplash.com/photo-1776823607997-9cea89aad7b8?w=800&q=80'
-const venue2 = 'https://images.unsplash.com/photo-1761971975769-97e598bf526b?w=800&q=80'
-const venue3 = 'https://images.unsplash.com/photo-1551773188-0801da12ddae?w=800&q=80'
+const tennisCourt1 = '/assets/images/tennis-court-1.jpg'
+const tennisCourt2 = '/assets/images/tennis-court-2.jpg'
+const tennisPlayer1 = '/assets/images/tennis-player-1.jpg'
+const tennisBall = '/assets/images/tennis-ball.jpg'
+const tennisRacket = '/assets/images/tennis-racket.jpg'
+const tennisDoubles = '/assets/images/tennis-doubles.jpg'
+const venue1 = '/assets/images/venue-1.jpg'
+const venue2 = '/assets/images/venue-2.jpg'
+const venue3 = '/assets/images/venue-3.jpg'
 
 export const MOCK_POSTS: Post[] = [
   {
@@ -219,6 +219,7 @@ export const MOCK_VENUES: Venue[] = [
     facilities: ['淋浴', '更衣室', '停车场', '球拍租赁', '教练服务'],
     images: [venue1, venue2, venue3],
     latitude: 39.9929, longitude: 116.3889,
+    status: 'approved',
   },
   {
     id: '2', name: '朝阳公园网球场', image: venue2,
@@ -231,6 +232,7 @@ export const MOCK_VENUES: Venue[] = [
     facilities: ['更衣室', '饮水机', '教练服务'],
     images: [venue2, venue1],
     latitude: 39.9340, longitude: 116.4737,
+    status: 'approved',
   },
   {
     id: '3', name: '国家网球中心', image: venue3,
@@ -243,6 +245,7 @@ export const MOCK_VENUES: Venue[] = [
     facilities: ['淋浴', '更衣室', '停车场', '球拍租赁', '教练服务', '餐厅', 'Pro Shop'],
     images: [venue3, venue1, venue2],
     latitude: 40.0190, longitude: 116.3847,
+    status: 'approved',
   },
   {
     id: '4', name: '望京网球馆', image: venue1,
@@ -255,6 +258,7 @@ export const MOCK_VENUES: Venue[] = [
     facilities: ['淋浴', '更衣室', '停车场', '空调'],
     images: [venue1, venue3],
     latitude: 39.9900, longitude: 116.4700,
+    status: 'approved',
   },
   {
     id: '5', name: '海淀网球公园', image: venue2,
@@ -267,6 +271,7 @@ export const MOCK_VENUES: Venue[] = [
     facilities: ['更衣室', '饮水机'],
     images: [venue2],
     latitude: 39.9641, longitude: 116.3063,
+    status: 'approved',
   },
   {
     id: '6', name: '中网钻石球场', image: venue3,
@@ -279,6 +284,7 @@ export const MOCK_VENUES: Venue[] = [
     facilities: ['淋浴', '更衣室', 'VIP休息室', '停车场', '球拍租赁', '教练服务', '餐厅', 'Pro Shop', '理疗室'],
     images: [venue3, venue2, venue1],
     latitude: 40.0195, longitude: 116.3852,
+    status: 'approved',
   },
 ]
 
@@ -306,4 +312,71 @@ export function getMatchById(id: string): Match | undefined {
 
 export function getVenueById(id: string): Venue | undefined {
   return MOCK_VENUES.find(v => v.id === id)
+}
+
+export const MOCK_COURTS: Court[] = [
+  { id: 'c1', venueId: '1', name: '1号场', surface: '硬地', indoor: true, sortOrder: 1 },
+  { id: 'c2', venueId: '1', name: '2号场', surface: '硬地', indoor: true, sortOrder: 2 },
+  { id: 'c3', venueId: '1', name: '3号场', surface: '硬地', indoor: false, sortOrder: 3 },
+  { id: 'c4', venueId: '2', name: '1号场', surface: '硬地', indoor: false, sortOrder: 1 },
+  { id: 'c5', venueId: '2', name: '2号场', surface: '红土', indoor: false, sortOrder: 2 },
+  { id: 'c6', venueId: '3', name: 'A场', surface: '硬地', indoor: true, sortOrder: 1 },
+  { id: 'c7', venueId: '3', name: 'B场', surface: '硬地', indoor: true, sortOrder: 2 },
+  { id: 'c8', venueId: '3', name: 'C场', surface: '硬地', indoor: false, sortOrder: 3 },
+  { id: 'c9', venueId: '4', name: '1号场', surface: '硬地', indoor: true, sortOrder: 1 },
+  { id: 'c10', venueId: '4', name: '2号场', surface: '硬地', indoor: true, sortOrder: 2 },
+  { id: 'c11', venueId: '5', name: '1号场', surface: '硬地', indoor: false, sortOrder: 1 },
+  { id: 'c12', venueId: '5', name: '2号场', surface: '硬地', indoor: false, sortOrder: 2 },
+  { id: 'c13', venueId: '6', name: '钻石场', surface: '硬地', indoor: false, sortOrder: 1 },
+  { id: 'c14', venueId: '6', name: '莲花场', surface: '硬地', indoor: true, sortOrder: 2 },
+]
+
+function generateMockSlots(): VenueSlot[] {
+  const slots: VenueSlot[] = []
+  const times = [
+    { start: '08:00', end: '10:00' },
+    { start: '10:00', end: '12:00' },
+    { start: '14:00', end: '16:00' },
+    { start: '16:00', end: '18:00' },
+    { start: '19:00', end: '21:00' },
+  ]
+  const priceMap: Record<string, number> = { '1': 160, '2': 120, '3': 240, '4': 140, '5': 100, '6': 400 }
+  let idx = 0
+  for (let d = 0; d < 3; d++) {
+    const date = new Date()
+    date.setDate(date.getDate() + d)
+    const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+    for (const court of MOCK_COURTS) {
+      for (const t of times) {
+        idx++
+        const isLocked = idx % 7 === 0
+        slots.push({
+          id: `s${idx}`,
+          venueId: court.venueId,
+          courtId: court.id,
+          courtName: court.name,
+          date: dateStr,
+          startTime: t.start,
+          endTime: t.end,
+          price: priceMap[court.venueId] || 150,
+          status: isLocked ? 'locked' : 'available',
+        })
+      }
+    }
+  }
+  return slots
+}
+
+export const MOCK_VENUE_SLOTS: VenueSlot[] = generateMockSlots()
+
+export function getCourtsByVenueId(venueId: string): Court[] {
+  return MOCK_COURTS.filter(c => c.venueId === venueId)
+}
+
+export function getSlotsByVenueAndDate(venueId: string, date: string): VenueSlot[] {
+  return MOCK_VENUE_SLOTS.filter(s => s.venueId === venueId && s.date === date)
+}
+
+export function getVenueOptions(): Array<{ id: string; name: string }> {
+  return MOCK_VENUES.map(v => ({ id: v.id, name: v.name }))
 }

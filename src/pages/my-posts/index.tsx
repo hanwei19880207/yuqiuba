@@ -4,9 +4,10 @@ import { View, Text, Image } from '@tarojs/components'
 import { fetchMyPosts, deletePost } from '../../services/post'
 import { getPostImage } from '../../data/images'
 import type { Post } from '../../types'
-import heartIcon from '../../assets/icons/heart.png'
-import commentIcon from '../../assets/icons/comment.png'
 import './index.scss'
+
+const heartIcon = '/assets/icons/heart.png'
+const commentIcon = '/assets/icons/comment.png'
 
 export default function MyPosts() {
   const [posts, setPosts] = useState<Post[]>([])

@@ -1,7 +1,7 @@
-import Taro from '@tarojs/taro'
 import { matchesCollection, actionsCollection, getDb } from './db'
 import { getOpenid } from './user'
 import { createNotification } from './notification'
+import { lockSlot } from './venue'
 import type { Match } from '../types'
 
 function formatDate(val: any): string {
@@ -24,53 +24,19 @@ function normalizeMatch(raw: any): Match {
   }
 }
 
-async function resolveMatchCloudUrls(matches: Match[]): Promise<Match[]> {
-  const fileIds: string[] = []
-  for (const m of matches) {
-    if (m.hostAvatar && m.hostAvatar.startsWith('cloud://')) fileIds.push(m.hostAvatar)
-    if (m.image && m.image.startsWith('cloud://')) fileIds.push(m.image)
-    for (const p of m.participants || []) {
-      if (p.avatar && p.avatar.startsWith('cloud://')) fileIds.push(p.avatar)
-    }
-  }
-  if (fileIds.length === 0) return matches
-  const unique = [...new Set(fileIds)]
-  const urlMap = new Map<string, string>()
-  try {
-    const res = await Taro.cloud.getTempFileURL({ fileList: unique })
-    for (const f of res.fileList) {
-      if (f.tempFileURL) urlMap.set(f.fileID, f.tempFileURL)
-    }
-  } catch {}
-  if (urlMap.size === 0) return matches
-  const resolve = (url: string) => urlMap.get(url) || url
-  return matches.map(m => ({
-    ...m,
-    hostAvatar: m.hostAvatar ? resolve(m.hostAvatar) : m.hostAvatar,
-    image: m.image ? resolve(m.image) : m.image,
-    participants: (m.participants || []).map(p => ({
-      ...p,
-      avatar: p.avatar ? resolve(p.avatar) : p.avatar,
-    })),
-  }))
-}
-
 export async function fetchMatches(filter?: string): Promise<Match[]> {
   let query = matchesCollection().orderBy('createdAt', 'desc')
   if (filter && filter !== '全部') {
     query = matchesCollection().where({ level: filter }).orderBy('createdAt', 'desc')
   }
   const { data } = await query.limit(20).get()
-  const matches = (data as any[]).map(normalizeMatch)
-  return resolveMatchCloudUrls(matches)
+  return (data as any[]).map(normalizeMatch)
 }
 
 export async function fetchMatchById(id: string): Promise<Match | null> {
   const { data } = await matchesCollection().doc(id).get()
   if (!data) return null
-  const match = normalizeMatch(data)
-  const [resolved] = await resolveMatchCloudUrls([match])
-  return resolved
+  return normalizeMatch(data)
 }
 
 export async function createMatch(matchData: Omit<Match, 'id'>): Promise<string> {
@@ -79,6 +45,16 @@ export async function createMatch(matchData: Omit<Match, 'id'>): Promise<string>
     data: { ...matchData, createdAt: db.serverDate() },
   })
   return _id as string
+}
+
+export async function createMatchWithSlot(matchData: Omit<Match, 'id'>, slotId?: string): Promise<string> {
+  const matchId = await createMatch(matchData)
+  if (slotId) {
+    try {
+      await lockSlot(slotId, matchId)
+    } catch {}
+  }
+  return matchId
 }
 
 export async function joinMatchCloud(matchId: string, participant: { name: string; avatar: string; level: string }) {

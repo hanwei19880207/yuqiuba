@@ -1,0 +1,374 @@
+.admin-venue-detail {
+  min-height: 100vh;
+  background: #F8F9FA;
+  padding: 32rpx;
+
+  .loading {
+    padding: 120rpx 0;
+    text-align: center;
+    color: #9A8C98;
+    font-size: 28rpx;
+  }
+
+  .section {
+    background: #FFFFFF;
+    border-radius: 16rpx;
+    overflow: hidden;
+    margin-bottom: 24rpx;
+    box-shadow: 0 4rpx 16rpx rgba(26, 26, 46, 0.06);
+
+    &__body {
+      padding: 24rpx;
+    }
+
+    &__title {
+      display: block;
+      font-size: 30rpx;
+      font-weight: 700;
+      color: #1A1A2E;
+      padding: 24rpx 24rpx 16rpx;
+      border-bottom: 1rpx solid #F0F0F0;
+    }
+  }
+
+  .venue-image {
+    width: 100%;
+    height: 300rpx;
+  }
+
+  .venue-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16rpx;
+  }
+
+  .venue-name {
+    font-size: 34rpx;
+    font-weight: 700;
+    color: #1A1A2E;
+    flex: 1;
+  }
+
+  .venue-status {
+    padding: 6rpx 16rpx;
+    border-radius: 8rpx;
+    font-size: 22rpx;
+    font-weight: 600;
+    margin-left: 16rpx;
+  }
+
+  .status--pending { background: #FFF3CD; color: #856404; }
+  .status--approved { background: #D4EDDA; color: #155724; }
+  .status--rejected { background: #FDE8EA; color: #E63946; }
+
+  .info-row {
+    display: block;
+    font-size: 26rpx;
+    color: #4A4E69;
+    line-height: 1.8;
+  }
+
+  .info-desc {
+    display: block;
+    font-size: 26rpx;
+    color: #9A8C98;
+    margin-top: 12rpx;
+    line-height: 1.6;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12rpx;
+    margin-top: 16rpx;
+  }
+
+  .tag {
+    padding: 6rpx 16rpx;
+    background: #EBF0F6;
+    border-radius: 8rpx;
+    font-size: 22rpx;
+    color: #457B9D;
+  }
+
+  .facility {
+    padding: 6rpx 16rpx;
+    background: #E8F5E9;
+    border-radius: 8rpx;
+    font-size: 22rpx;
+    color: #2D6A4F;
+  }
+
+  .reject-banner {
+    margin-top: 16rpx;
+    padding: 16rpx;
+    background: #FDE8EA;
+    border-radius: 8rpx;
+
+    &__text {
+      font-size: 24rpx;
+      color: #E63946;
+    }
+  }
+
+  // Actions
+  .action-row {
+    display: flex;
+    gap: 20rpx;
+    padding: 24rpx;
+  }
+
+  .reject-form {
+    padding: 0 24rpx 24rpx;
+    display: flex;
+    gap: 16rpx;
+  }
+
+  .reject-input {
+    flex: 1;
+    height: 72rpx;
+    background: #F8F9FA;
+    border: 2rpx solid #E8E8E8;
+    border-radius: 12rpx;
+    padding: 0 20rpx;
+    font-size: 26rpx;
+  }
+
+  // Buttons
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12rpx;
+    font-size: 26rpx;
+    font-weight: 600;
+
+    &--approve {
+      flex: 1;
+      height: 72rpx;
+      background: #2D6A4F;
+      color: #FFFFFF;
+    }
+
+    &--reject {
+      flex: 1;
+      height: 72rpx;
+      background: #FDE8EA;
+      color: #E63946;
+    }
+
+    &--confirm {
+      height: 72rpx;
+      padding: 0 28rpx;
+      background: #E63946;
+      color: #FFFFFF;
+    }
+
+    &--primary {
+      background: #1D3557;
+      color: #FFFFFF;
+      height: 72rpx;
+      padding: 0 28rpx;
+    }
+
+    &--danger {
+      background: #FDE8EA;
+      color: #E63946;
+    }
+
+    &--outline {
+      border: 2rpx solid #457B9D;
+      color: #457B9D;
+      height: 60rpx;
+      padding: 0 24rpx;
+    }
+
+    &--sm {
+      height: 56rpx;
+      padding: 0 20rpx;
+      font-size: 24rpx;
+      border-radius: 8rpx;
+    }
+
+    &--block {
+      margin: 24rpx;
+    }
+  }
+
+  // Courts
+  .court-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20rpx 24rpx;
+    border-bottom: 1rpx solid #F0F0F0;
+
+    &__info {
+      flex: 1;
+    }
+
+    &__name {
+      font-size: 28rpx;
+      font-weight: 600;
+      color: #1A1A2E;
+    }
+
+    &__meta {
+      display: block;
+      font-size: 24rpx;
+      color: #9A8C98;
+      margin-top: 4rpx;
+    }
+  }
+
+  .add-court {
+    display: flex;
+    align-items: center;
+    gap: 12rpx;
+    padding: 20rpx 24rpx;
+
+    &__input {
+      flex: 1;
+      height: 60rpx;
+      background: #F8F9FA;
+      border: 2rpx solid #E8E8E8;
+      border-radius: 8rpx;
+      padding: 0 16rpx;
+      font-size: 24rpx;
+    }
+
+    &__picker {
+      height: 60rpx;
+      padding: 0 16rpx;
+      background: #F8F9FA;
+      border: 2rpx solid #E8E8E8;
+      border-radius: 8rpx;
+      display: flex;
+      align-items: center;
+      font-size: 24rpx;
+      color: #4A4E69;
+    }
+
+    &__toggle {
+      height: 60rpx;
+      padding: 0 16rpx;
+      border: 2rpx solid #E8E8E8;
+      border-radius: 8rpx;
+      display: flex;
+      align-items: center;
+      font-size: 24rpx;
+      color: #9A8C98;
+      background: #F8F9FA;
+
+      &--on {
+        background: #EBF0F6;
+        border-color: #457B9D;
+        color: #457B9D;
+      }
+    }
+  }
+
+  // Slot generation form
+  .form-row {
+    display: flex;
+    align-items: center;
+    padding: 16rpx 24rpx;
+    border-bottom: 1rpx solid #F0F0F0;
+  }
+
+  .form-label {
+    display: block;
+    width: 160rpx;
+    font-size: 26rpx;
+    color: #4A4E69;
+    flex-shrink: 0;
+  }
+
+  .form-picker {
+    flex: 1;
+    height: 60rpx;
+    background: #F8F9FA;
+    border: 2rpx solid #E8E8E8;
+    border-radius: 8rpx;
+    display: flex;
+    align-items: center;
+    padding: 0 16rpx;
+    font-size: 26rpx;
+    color: #1A1A2E;
+  }
+
+  .form-input {
+    flex: 1;
+    height: 60rpx;
+    background: #F8F9FA;
+    border: 2rpx solid #E8E8E8;
+    border-radius: 8rpx;
+    padding: 0 16rpx;
+    font-size: 26rpx;
+  }
+
+  .time-slots {
+    padding: 16rpx 24rpx;
+  }
+
+  .time-slot-row {
+    display: flex;
+    align-items: center;
+    gap: 12rpx;
+    margin-top: 12rpx;
+  }
+
+  .time-picker {
+    height: 60rpx;
+    padding: 0 20rpx;
+    background: #F8F9FA;
+    border: 2rpx solid #E8E8E8;
+    border-radius: 8rpx;
+    display: flex;
+    align-items: center;
+    font-size: 26rpx;
+    color: #1A1A2E;
+  }
+
+  .time-sep {
+    font-size: 28rpx;
+    color: #9A8C98;
+  }
+
+  // Existing slots display
+  .slot-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12rpx;
+    padding: 16rpx 24rpx 24rpx;
+  }
+
+  .slot-tag {
+    padding: 8rpx 16rpx;
+    border-radius: 8rpx;
+    font-size: 22rpx;
+
+    &--available {
+      background: #D4EDDA;
+      color: #155724;
+    }
+
+    &--locked {
+      background: #FFF3CD;
+      color: #856404;
+    }
+
+    &--used {
+      background: #E8E8E8;
+      color: #666;
+    }
+  }
+
+  .slot-more {
+    display: block;
+    font-size: 24rpx;
+    color: #9A8C98;
+    padding: 8rpx 0;
+  }
+}

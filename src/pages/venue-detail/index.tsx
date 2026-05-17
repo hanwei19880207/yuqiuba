@@ -1,17 +1,61 @@
 import { useState, useEffect } from 'react'
 import Taro, { getCurrentInstance } from '@tarojs/taro'
-import { View, Text, Image, Swiper, SwiperItem } from '@tarojs/components'
-import { fetchVenueById, toggleFavoriteVenueCloud, getUserFavoriteVenueIds } from '../../services/venue'
-import { getVenueById } from '../../data/mock'
+import { View, Text, Image, Swiper, SwiperItem, ScrollView } from '@tarojs/components'
+import { fetchVenueById, toggleFavoriteVenueCloud, getUserFavoriteVenueIds, fetchCourtsByVenueId, fetchAllSlotsByVenueAndDate } from '../../services/venue'
+import { resolveCloudFileUrls } from '../../services/cloud-file'
+import { getVenueById, getCourtsByVenueId, getSlotsByVenueAndDate } from '../../data/mock'
 import { getFavoriteVenues, toggleFavoriteVenue } from '../../data/storage'
 import { getVenueImages } from '../../data/images'
-import type { Venue } from '../../types'
+import type { Venue, Court, VenueSlot } from '../../types'
 import './index.scss'
+
+function cleanImageRef(v: any): string {
+  if (typeof v !== 'string' || !v) return ''
+  if (v.startsWith('cloud://') || v.startsWith('https://')) return v
+  return ''
+}
+
+async function resolveVenueImages(venue: Venue): Promise<Venue> {
+  const cleanedImage = cleanImageRef(venue.image)
+  const cleanedImages = Array.isArray(venue.images) ? venue.images.map(cleanImageRef).filter(Boolean) : venue.images
+  const list: string[] = []
+  if (cleanedImage && cleanedImage.startsWith('cloud://')) list.push(cleanedImage)
+  if (cleanedImages) cleanedImages.forEach(img => { if (img.startsWith('cloud://')) list.push(img) })
+  if (list.length === 0) return { ...venue, image: cleanedImage, images: cleanedImages }
+  const resolved = await resolveCloudFileUrls(list)
+  const map: Record<string, string> = {}
+  list.forEach((id, i) => { if (resolved[i]) map[id] = resolved[i] })
+  const fix = (v: string) => v.startsWith('cloud://') ? (map[v] || '') : v
+  return {
+    ...venue,
+    image: cleanedImage ? fix(cleanedImage) : cleanedImage,
+    images: cleanedImages ? cleanedImages.map(fix).filter(Boolean) : cleanedImages,
+  }
+}
+
+function getNext7Days(): Array<{ date: string; label: string }> {
+  const days: Array<{ date: string; label: string }> = []
+  const weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+  for (let i = 0; i < 7; i++) {
+    const d = new Date()
+    d.setDate(d.getDate() + i)
+    const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const label = i === 0 ? '今天' : i === 1 ? '明天' : `${weekNames[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`
+    days.push({ date: dateStr, label })
+  }
+  return days
+}
 
 export default function VenueDetail() {
   const [venue, setVenue] = useState<Venue | null>(null)
   const [favorited, setFavorited] = useState(false)
   const [useCloud, setUseCloud] = useState(true)
+
+  const [courts, setCourts] = useState<Court[]>([])
+  const [slots, setSlots] = useState<VenueSlot[]>([])
+  const [selectedDate, setSelectedDate] = useState('')
+  const [slotsLoading, setSlotsLoading] = useState(false)
+  const days = getNext7Days()
 
   useEffect(() => {
     const params = getCurrentInstance().router?.params
@@ -27,23 +71,67 @@ export default function VenueDetail() {
             new Promise<null>((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000)),
           ])
           if (data) {
-            setVenue(data)
+            setVenue(await resolveVenueImages(data))
             try {
               const favIds = await getUserFavoriteVenueIds()
               setFavorited(favIds.includes(id))
             } catch {}
+            loadCourts(id, true)
             return
           }
         } catch {}
       }
+      setUseCloud(false)
       const data = getVenueById(id)
       if (data) {
         setVenue(data)
         setFavorited(getFavoriteVenues().includes(id))
+        loadCourts(id, false)
       }
     }
     load()
   }, [])
+
+  const loadCourts = async (venueId: string, cloud: boolean) => {
+    try {
+      if (cloud) {
+        const data = await fetchCourtsByVenueId(venueId)
+        if (data.length > 0) { setCourts(data); return }
+      }
+    } catch {}
+    setCourts(getCourtsByVenueId(venueId))
+  }
+
+  useEffect(() => {
+    if (!venue || !selectedDate) return
+    const venueId = venue.id || (venue as any)._id
+    loadSlots(venueId, selectedDate)
+  }, [selectedDate, venue])
+
+  const loadSlots = async (venueId: string, dateStr: string) => {
+    setSlotsLoading(true)
+    try {
+      if (useCloud) {
+        const data = await fetchAllSlotsByVenueAndDate(venueId, dateStr)
+        setSlots(data)
+        setSlotsLoading(false)
+        return
+      }
+    } catch {}
+    setSlots(getSlotsByVenueAndDate(venueId, dateStr))
+    setSlotsLoading(false)
+  }
+
+  const handleDateSelect = (dateStr: string) => {
+    setSelectedDate(dateStr)
+  }
+
+  const handleSlotClick = (slot: VenueSlot) => {
+    if (slot.status !== 'available') return
+    const venueId = venue?.id || (venue as any)?._id
+    Taro.setStorageSync('publish_venue', { venueId, venueName: venue?.name || '' })
+    Taro.switchTab({ url: '/pages/publish/index' })
+  }
 
   const handleFavorite = async () => {
     if (!venue) return
@@ -78,20 +166,10 @@ export default function VenueDetail() {
   }
 
   const handleBook = () => {
-    if (!venue?.phone) {
-      Taro.showToast({ title: '暂无联系电话', icon: 'none' })
-      return
-    }
-    Taro.showActionSheet({
-      itemList: ['电话预约', '导航到场馆'],
-      success: (res) => {
-        if (res.tapIndex === 0) {
-          Taro.makePhoneCall({ phoneNumber: venue.phone! })
-        } else if (res.tapIndex === 1) {
-          handleNavigate()
-        }
-      },
-    })
+    if (!venue) return
+    const venueId = venue.id || (venue as any)._id
+    Taro.setStorageSync('publish_venue', { venueId, venueName: venue.name })
+    Taro.switchTab({ url: '/pages/publish/index' })
   }
 
   if (!venue) {
@@ -105,6 +183,11 @@ export default function VenueDetail() {
   const swiperImages = (venue.images && venue.images.length > 0 && venue.images[0])
     ? venue.images
     : getVenueImages(venue.id || (venue as any)._id || '0')
+
+  const slotsByCourt = courts.map(court => ({
+    court,
+    courtSlots: slots.filter(s => s.courtId === court.id),
+  }))
 
   return (
     <View className="venue-detail">
@@ -183,6 +266,60 @@ export default function VenueDetail() {
           </View>
         </View>
 
+        {courts.length > 0 && (
+          <View className="venue-detail__slots-section">
+            <Text className="section-title">场地预约</Text>
+            <ScrollView scrollX className="date-scroll">
+              <View className="date-chips">
+                {days.map(d => (
+                  <View
+                    key={d.date}
+                    className={`date-chip ${selectedDate === d.date ? 'date-chip--active' : ''}`}
+                    onClick={() => handleDateSelect(d.date)}
+                  >
+                    <Text className="date-chip-text">{d.label}</Text>
+                  </View>
+                ))}
+              </View>
+            </ScrollView>
+
+            {selectedDate && (
+              <View className="slots-grid">
+                {slotsLoading ? (
+                  <View className="slots-loading"><Text>加载中...</Text></View>
+                ) : slotsByCourt.length > 0 ? (
+                  slotsByCourt.map(({ court, courtSlots }) => (
+                    <View key={court.id} className="court-row">
+                      <View className="court-label">
+                        <Text className="court-name">{court.name}</Text>
+                        {court.surface && <Text className="court-surface">{court.surface}</Text>}
+                      </View>
+                      <ScrollView scrollX className="court-slots-scroll">
+                        <View className="court-slots">
+                          {courtSlots.length > 0 ? courtSlots.map(slot => (
+                            <View
+                              key={slot.id}
+                              className={`grid-slot ${slot.status === 'available' ? 'grid-slot--available' : 'grid-slot--locked'}`}
+                              onClick={() => handleSlotClick(slot)}
+                            >
+                              <Text className="grid-slot-time">{slot.startTime}-{slot.endTime}</Text>
+                              <Text className="grid-slot-price">{slot.status === 'available' ? `¥${slot.price}` : '已占'}</Text>
+                            </View>
+                          )) : (
+                            <View className="no-slots"><Text>暂无时段</Text></View>
+                          )}
+                        </View>
+                      </ScrollView>
+                    </View>
+                  ))
+                ) : (
+                  <View className="slots-loading"><Text>暂无场地数据</Text></View>
+                )}
+              </View>
+            )}
+          </View>
+        )}
+
         {venue.facilities && venue.facilities.length > 0 && (
           <View className="venue-detail__facilities">
             <Text className="section-title">场馆设施</Text>
@@ -206,7 +343,7 @@ export default function VenueDetail() {
           <Text>📞 电话</Text>
         </View>
         <View className="bar-book" onClick={handleBook}>
-          <Text>立即预约</Text>
+          <Text>发布约球</Text>
         </View>
       </View>
     </View>
