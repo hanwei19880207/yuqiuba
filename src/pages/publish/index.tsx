@@ -201,15 +201,26 @@ export default function Publish() {
       courtName: selectedCourtName || undefined,
       slotDate: date || undefined,
       slotTime: selectedSlot ? `${selectedSlot.startTime}-${selectedSlot.endTime}` : undefined,
+      slotStart: selectedSlot?.startTime,
+      slotEnd: selectedSlot?.endTime,
       venuePrice: selectedSlot?.price || undefined,
     }
 
     try {
-      await createMatchWithSlot(matchData as any, selectedSlot?.id)
+      const slotRef = selectedSlot ? {
+        venueId: selectedVenueId,
+        courtId: selectedCourtId || selectedSlot.courtId,
+        date: date,
+        startTime: selectedSlot.startTime,
+        endTime: selectedSlot.endTime,
+        price: selectedSlot.price,
+      } : undefined
+      await createMatchWithSlot(matchData as any, slotRef)
       Taro.showToast({ title: '发布成功！', icon: 'success' })
       resetForm()
-    } catch {
-      Taro.showToast({ title: '发布失败，请重试', icon: 'none' })
+    } catch (e: any) {
+      const msg = e?.errMsg || e?.message || '发布失败，请重试'
+      Taro.showModal({ title: '发布失败', content: msg.slice(0, 80), showCancel: false })
     }
     setSubmitting(false)
   }

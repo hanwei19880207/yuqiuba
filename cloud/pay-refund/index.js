@@ -40,13 +40,15 @@ exports.main = async (event) => {
     await db.collection('matches').doc(order.matchId).update({
       data: { status: 'cancelled' },
     })
-    if (order.slotId) {
-      try {
-        await db.collection('venue_slots').doc(order.slotId).update({
-          data: { status: 'available', lockedByMatchId: null, lockedAt: null },
+    try {
+      const { data: bookings } = await db.collection('venue_bookings')
+        .where({ matchId: order.matchId, status: 'confirmed' }).get()
+      for (const b of bookings) {
+        await db.collection('venue_bookings').doc(b._id).update({
+          data: { status: 'cancelled', cancelledAt: db.serverDate(), cancelReason: 'refunded' },
         })
-      } catch (e) {}
-    }
+      }
+    } catch (e) {}
   }
 
   if (order.type === 'join_pay' && order.matchId) {

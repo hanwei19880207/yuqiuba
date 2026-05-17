@@ -36,10 +36,21 @@ exports.main = async (event) => {
 
     await db.collection('orders').doc(order._id).update({ data: { matchId } })
 
-    if (order.slotId) {
+    if (order.slotRef && order.slotRef.venueId && order.slotRef.courtId && order.slotRef.date && order.slotRef.startTime && order.slotRef.endTime) {
       try {
-        await db.collection('venue_slots').doc(order.slotId).update({
-          data: { status: 'locked', lockedByMatchId: matchId, lockedAt: db.serverDate() },
+        await db.collection('venue_bookings').add({
+          data: {
+            venueId: order.slotRef.venueId,
+            courtId: order.slotRef.courtId,
+            date: order.slotRef.date,
+            startTime: order.slotRef.startTime,
+            endTime: order.slotRef.endTime,
+            price: Number(order.slotRef.price) || 0,
+            matchId,
+            bookedByOpenid: order.userId,
+            status: 'confirmed',
+            createdAt: db.serverDate(),
+          },
         })
       } catch (e) {}
     }

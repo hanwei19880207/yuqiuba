@@ -46,11 +46,13 @@ export interface Match {
   status?: 'upcoming' | 'completed'
   venueId?: string
   courtId?: string
-  slotId?: string
+  bookingId?: string
   venueName?: string
   courtName?: string
   slotDate?: string
   slotTime?: string
+  slotStart?: string
+  slotEnd?: string
   venuePrice?: number
   paymentRequired?: boolean
   hostOrderId?: string
@@ -102,8 +104,8 @@ export interface VenueSlot {
   startTime: string
   endTime: string
   price: number
-  status: 'available' | 'locked' | 'used'
-  lockedByMatchId?: string
+  status: 'available' | 'locked' | 'used' | 'past'
+  bookedByMatchId?: string | null
 }
 
 export interface User {

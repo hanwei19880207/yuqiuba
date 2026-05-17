@@ -1,7 +1,7 @@
 import { matchesCollection, actionsCollection, getDb } from './db'
 import { getOpenid } from './user'
 import { createNotification } from './notification'
-import { lockSlot } from './venue'
+import { createBooking, cancelBookingsByMatch, type SlotRef } from './venue'
 import type { Match } from '../types'
 
 function formatDate(val: any): string {
@@ -47,14 +47,38 @@ export async function createMatch(matchData: Omit<Match, 'id'>): Promise<string>
   return _id as string
 }
 
-export async function createMatchWithSlot(matchData: Omit<Match, 'id'>, slotId?: string): Promise<string> {
-  const matchId = await createMatch(matchData)
-  if (slotId) {
-    try {
-      await lockSlot(slotId, matchId)
-    } catch {}
+export async function createMatchWithSlot(matchData: Omit<Match, 'id'>, slot?: SlotRef): Promise<string> {
+  let bookingId: string | undefined
+  if (slot) {
+    // Reserve booking FIRST so we don't create an orphan match if the slot is taken.
+    bookingId = await createBooking(slot, '__pending__')
   }
-  return matchId
+  try {
+    const matchId = await createMatch({ ...matchData, bookingId })
+    // Update booking with real matchId
+    if (bookingId) {
+      const db = getDb()
+      await db.collection('venue_bookings').doc(bookingId).update({ data: { matchId } })
+    }
+    return matchId
+  } catch (e) {
+    if (bookingId) {
+      // Best-effort cleanup if match creation failed after we reserved a slot
+      try {
+        const db = getDb()
+        await db.collection('venue_bookings').doc(bookingId).update({ data: { status: 'cancelled', cancelledAt: db.serverDate(), cancelReason: 'match_create_failed' } })
+      } catch {}
+    }
+    throw e
+  }
+}
+
+export async function cancelMatchBooking(matchId: string): Promise<number> {
+  try {
+    return await cancelBookingsByMatch(matchId)
+  } catch {
+    return 0
+  }
 }
 
 export async function joinMatchCloud(matchId: string, participant: { name: string; avatar: string; level: string }) {

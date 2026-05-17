@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import Taro, { getCurrentInstance } from '@tarojs/taro'
 import { View, Text, Input, Textarea, Image, Picker, ScrollView } from '@tarojs/components'
-import { updateMatch, fetchMatchById } from '../../services/match'
-import { fetchVenueOptions, fetchCourtsByVenueId, fetchSlotsByVenueAndDate, lockSlot, unlockSlot } from '../../services/venue'
+import { updateMatch, fetchMatchById, cancelMatchBooking } from '../../services/match'
+import { fetchVenueOptions, fetchCourtsByVenueId, fetchSlotsByVenueAndDate, createBooking } from '../../services/venue'
 import { getProfile, isLoggedIn } from '../../services/user'
 import { resolveCloudFileUrl } from '../../services/cloud-file'
 import { getVenueOptions, getCourtsByVenueId, getSlotsByVenueAndDate } from '../../data/mock'
@@ -37,7 +37,8 @@ export default function EditMatch() {
   const [slots, setSlots] = useState<VenueSlot[]>([])
   const [selectedSlot, setSelectedSlot] = useState<VenueSlot | null>(null)
   const [useCloud, setUseCloud] = useState(true)
-  const [originalSlotId, setOriginalSlotId] = useState('')
+  const [originalBookingId, setOriginalBookingId] = useState('')
+  const [originalSlot, setOriginalSlot] = useState<{ date?: string; start?: string; end?: string; courtId?: string }>({})
 
   useEffect(() => {
     if (isLoggedIn()) {
@@ -81,9 +82,15 @@ export default function EditMatch() {
           setSelectedCourtId(data.courtId)
           setSelectedCourtName(data.courtName || '')
         }
-        if (data.slotId) {
-          setOriginalSlotId(data.slotId)
+        if (data.bookingId) {
+          setOriginalBookingId(data.bookingId)
         }
+        setOriginalSlot({
+          date: data.slotDate,
+          start: (data as any).slotStart,
+          end: (data as any).slotEnd,
+          courtId: data.courtId,
+        })
         if (data.slotDate) {
           setDate(data.slotDate)
         } else if (data.time && data.time !== '待定') {
@@ -217,13 +224,39 @@ export default function EditMatch() {
     }
 
     try {
-      // Handle slot changes: unlock old, lock new
-      const newSlotId = selectedSlot?.id || ''
-      if (originalSlotId && originalSlotId !== newSlotId) {
-        try { await unlockSlot(originalSlotId) } catch {}
-      }
-      if (newSlotId && newSlotId !== originalSlotId) {
-        try { await lockSlot(newSlotId, matchId) } catch {}
+      // Slot changes: did the user pick a different slot?
+      const slotChanged = selectedSlot && (
+        originalSlot.date !== date ||
+        originalSlot.start !== selectedSlot.startTime ||
+        originalSlot.end !== selectedSlot.endTime ||
+        originalSlot.courtId !== (selectedCourtId || selectedSlot.courtId)
+      )
+      const slotDropped = !selectedSlot && !!originalBookingId
+
+      let newBookingId = originalBookingId
+      if (slotChanged) {
+        // Reserve new slot first; if it conflicts we keep the old booking intact.
+        try {
+          newBookingId = await createBooking({
+            venueId: selectedVenueId,
+            courtId: selectedCourtId || selectedSlot!.courtId,
+            date,
+            startTime: selectedSlot!.startTime,
+            endTime: selectedSlot!.endTime,
+            price: selectedSlot!.price,
+          }, matchId)
+        } catch (e: any) {
+          Taro.showModal({ title: '保存失败', content: e?.errMsg || e?.message || '新时段不可用', showCancel: false })
+          setSubmitting(false)
+          return
+        }
+        // Cancel original booking after we have a replacement
+        if (originalBookingId) {
+          await cancelMatchBooking(matchId).catch(() => {})
+        }
+      } else if (slotDropped) {
+        await cancelMatchBooking(matchId).catch(() => {})
+        newBookingId = ''
       }
 
       await updateMatch(matchId, {
@@ -241,11 +274,13 @@ export default function EditMatch() {
         'spots.total': maxPlayers,
         venueId: selectedVenueId || undefined,
         courtId: selectedCourtId || undefined,
-        slotId: selectedSlot?.id || undefined,
+        bookingId: newBookingId || undefined,
         venueName: selectedVenueName || undefined,
         courtName: selectedCourtName || undefined,
         slotDate: date || undefined,
         slotTime: selectedSlot ? `${selectedSlot.startTime}-${selectedSlot.endTime}` : undefined,
+        slotStart: selectedSlot?.startTime,
+        slotEnd: selectedSlot?.endTime,
         venuePrice: selectedSlot?.price || undefined,
       })
       Taro.showToast({ title: '修改成功！', icon: 'success' })

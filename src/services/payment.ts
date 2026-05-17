@@ -1,6 +1,15 @@
 import Taro from '@tarojs/taro'
 
-export async function createPayOrder(type: 'host' | 'join', data: { matchId?: string; matchData?: any; slotId?: string }) {
+export interface PaySlotRef {
+  venueId: string
+  courtId: string
+  date: string
+  startTime: string
+  endTime: string
+  price: number
+}
+
+export async function createPayOrder(type: 'host' | 'join', data: { matchId?: string; matchData?: any; slotRef?: PaySlotRef }) {
   const res = await Taro.cloud.callFunction({
     name: 'pay-create-order',
     data: { type, ...data },

@@ -20,7 +20,7 @@ function calcCommission(config, baseFee) {
 
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext()
-  const { matchId, type, matchData, slotId } = event
+  const { matchId, type, matchData, slotRef } = event
 
   if (type === 'query') {
     const { data } = await db.collection('orders')
@@ -58,7 +58,7 @@ exports.main = async (event) => {
       commissionFee: totalFee - venueFee,
       status: 'pending',
       matchData,
-      slotId: slotId || null,
+      slotRef: slotRef || null,
       createdAt: db.serverDate(),
     }
     const { _id: orderId } = await db.collection('orders').add({ data: orderData })
