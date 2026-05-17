@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import Taro, { usePullDownRefresh, useReachBottom } from '@tarojs/taro'
+import Taro, { usePullDownRefresh, useReachBottom, useDidShow } from '@tarojs/taro'
 import { View, Text, Image, Input } from '@tarojs/components'
 import { fetchPosts, getUserLikedPostIds, likePost, searchPosts, searchPostsByTag } from '../../services/post'
 import { getPosts, MOCK_POSTS } from '../../data/mock'
@@ -57,6 +57,15 @@ export default function Discover() {
     loadPosts(1, true)
     loadLikedIds()
   }, [])
+
+  useDidShow(() => {
+    // Refresh when navigating back from create-post / post-detail. Skip while in a search/tag view to preserve user filter.
+    if (!searching) {
+      setPage(1)
+      loadPosts(1, true)
+      loadLikedIds()
+    }
+  })
 
   usePullDownRefresh(() => {
     setPage(1)

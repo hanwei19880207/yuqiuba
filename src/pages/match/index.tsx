@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import Taro, { usePullDownRefresh } from '@tarojs/taro'
+import Taro, { usePullDownRefresh, useDidShow } from '@tarojs/taro'
 import { View, Text, Image } from '@tarojs/components'
 import { fetchMatches, getUserJoinedMatchIds, joinMatchCloud } from '../../services/match'
 import { resolveCloudFileUrls } from '../../services/cloud-file'
@@ -94,6 +94,12 @@ export default function MatchPage() {
     loadMatches(activeFilter)
   }, [activeFilter])
 
+  useDidShow(() => {
+    // Refresh when user switches back to this tab from publish/detail/edit.
+    loadJoinedIds()
+    loadMatches(activeFilter)
+  })
+
   usePullDownRefresh(() => {
     loadJoinedIds()
     loadMatches(activeFilter).then(() => Taro.stopPullDownRefresh())
@@ -111,14 +117,17 @@ export default function MatchPage() {
       Taro.showToast({ title: '名额已满', icon: 'none' })
       return
     }
-    try {
-      if (useCloud) {
+    if (useCloud) {
+      try {
         await joinMatchCloud(id, { name: '我', avatar: '🎾', level: '3.5' })
         await loadJoinedIds()
         Taro.showToast({ title: '加入成功！', icon: 'success' })
-        return
+      } catch (err: any) {
+        const msg = err?.errMsg || err?.message || '加入失败，请重试'
+        Taro.showModal({ title: '加入失败', content: msg.slice(0, 200), showCancel: false })
       }
-    } catch {}
+      return
+    }
     joinMatchLocal(id)
     setJoinedIds(getJoinedMatches())
     Taro.showToast({ title: '加入成功！', icon: 'success' })

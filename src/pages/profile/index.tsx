@@ -45,45 +45,52 @@ export default function Profile() {
   const loadProfile = async () => {
     setLoading(true)
     try {
-      if (isLoggedIn()) {
-        setLoggedIn(true)
-        const profile = await getProfile()
-        if (profile) {
-          try {
-            const openid = getOpenid()
-            const { data: joins } = await actionsCollection().where({ type: 'join' }).get()
-            const realMatches = joins.length
+      if (!isLoggedIn()) { setLoading(false); return }
+      setLoggedIn(true)
+      const profile = await getProfile()
+      if (!profile) { setLoading(false); return }
 
-            try {
-              const adminRes = await Taro.cloud.callFunction({ name: 'admin-auth', data: { action: 'checkAdmin' } }) as any
-              setIsAdmin(adminRes.result?.isAdmin === true)
-            } catch { setIsAdmin(false) }
-          const ratings = await fetchRatingsForUser(openid)
-          const agg = computeAggregatedRating(ratings)
-          setAggRating(agg)
-          const avgRating = agg.count > 0 ? +((agg.skill + agg.punctuality + agg.friendliness) / 3).toFixed(1) : 0
+      const resolved = await resolveCloudUrls(profile)
 
-          let postCount = 0
-          try { const myPosts = await fetchMyPosts(); postCount = myPosts.length } catch {}
-          const venueCount = getFavoriteVenues().length
-          const bookmarkCount = getBookmarkedPosts().length
-          setMenuCounts({ matches: realMatches, posts: postCount, venues: venueCount, bookmarks: bookmarkCount })
+      let realMatches = 0
+      let avgRating = 0
+      let agg = { skill: 0, punctuality: 0, friendliness: 0, count: 0 }
+      let postCount = 0
+      let isAdminFlag = false
 
-          const resolved = await resolveCloudUrls(profile)
-          setUser({
-            ...resolved,
-            stats: {
-              ...resolved.stats,
-              matches: realMatches,
-              rating: avgRating,
-            },
-          })
-        } catch {
-          const resolved = await resolveCloudUrls(profile)
-          setUser(resolved)
-        }
-      }
-    }
+      try {
+        const openid = getOpenid()
+        const { data: joins } = await actionsCollection().where({ type: 'join' }).get()
+        realMatches = joins.length
+        const ratings = await fetchRatingsForUser(openid)
+        agg = computeAggregatedRating(ratings)
+        avgRating = agg.count > 0 ? +((agg.skill + agg.punctuality + agg.friendliness) / 3).toFixed(1) : 0
+      } catch {}
+
+      try {
+        const adminRes = await Taro.cloud.callFunction({ name: 'admin-auth', data: { action: 'checkAdmin' } }) as any
+        isAdminFlag = adminRes.result?.isAdmin === true
+      } catch {}
+
+      try {
+        const myPosts = await fetchMyPosts()
+        postCount = myPosts.length
+      } catch {}
+
+      const venueCount = getFavoriteVenues().length
+      const bookmarkCount = getBookmarkedPosts().length
+
+      setIsAdmin(isAdminFlag)
+      setAggRating(agg)
+      setMenuCounts({ matches: realMatches, posts: postCount, venues: venueCount, bookmarks: bookmarkCount })
+      setUser({
+        ...resolved,
+        stats: {
+          ...resolved.stats,
+          matches: realMatches,
+          rating: avgRating,
+        },
+      })
     } catch {}
     setLoading(false)
   }

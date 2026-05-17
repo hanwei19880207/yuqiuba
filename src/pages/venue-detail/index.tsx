@@ -129,7 +129,14 @@ export default function VenueDetail() {
   const handleSlotClick = (slot: VenueSlot) => {
     if (slot.status !== 'available') return
     const venueId = venue?.id || (venue as any)?._id
-    Taro.setStorageSync('publish_venue', { venueId, venueName: venue?.name || '' })
+    Taro.setStorageSync('publish_venue', {
+      venueId,
+      venueName: venue?.name || '',
+      date: slot.date || selectedDate || '',
+      courtId: slot.courtId,
+      slotStart: slot.startTime,
+      slotEnd: slot.endTime,
+    })
     Taro.switchTab({ url: '/pages/publish/index' })
   }
 
@@ -168,7 +175,11 @@ export default function VenueDetail() {
   const handleBook = () => {
     if (!venue) return
     const venueId = venue.id || (venue as any)._id
-    Taro.setStorageSync('publish_venue', { venueId, venueName: venue.name })
+    Taro.setStorageSync('publish_venue', {
+      venueId,
+      venueName: venue.name,
+      date: selectedDate || '',
+    })
     Taro.switchTab({ url: '/pages/publish/index' })
   }
 

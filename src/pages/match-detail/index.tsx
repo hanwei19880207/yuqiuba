@@ -135,8 +135,8 @@ export default function MatchDetail() {
       return
     }
 
-    try {
-      if (useCloud) {
+    if (useCloud) {
+      try {
         let participant = { name: '球友', avatar: '🎾', level: '3.0' }
         if (isLoggedIn()) {
           const profile = await getProfile()
@@ -153,10 +153,13 @@ export default function MatchDetail() {
         setMatch({ ...match, spots: { ...match.spots, current: match.spots.current + 1 }, participants: newParticipants })
         setJoined(true)
         Taro.showToast({ title: '加入成功！', icon: 'success' })
-        setJoining(false)
-        return
+      } catch (err: any) {
+        const msg = err?.errMsg || err?.message || '加入失败，请重试'
+        Taro.showModal({ title: '加入失败', content: msg.slice(0, 200), showCancel: false })
       }
-    } catch {}
+      setJoining(false)
+      return
+    }
     joinMatchLocal(id)
     setMatch({ ...match, spots: { ...match.spots, current: match.spots.current + 1 } })
     setJoined(true)

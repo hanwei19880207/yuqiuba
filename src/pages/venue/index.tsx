@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import Taro, { usePullDownRefresh } from '@tarojs/taro'
+import Taro, { usePullDownRefresh, useDidShow } from '@tarojs/taro'
 import { View, Text, Image, Input, Picker } from '@tarojs/components'
 import { fetchVenues, searchVenues, filterVenuesByArea } from '../../services/venue'
 import { resolveCloudFileUrls } from '../../services/cloud-file'
@@ -82,6 +82,10 @@ export default function VenuePage() {
   useEffect(() => {
     if (!searching) loadVenues(activeFilter)
   }, [activeFilter])
+
+  useDidShow(() => {
+    if (!searching) loadVenues(activeFilter)
+  })
 
   usePullDownRefresh(() => {
     setKeyword('')

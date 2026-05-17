@@ -54,10 +54,25 @@ export default function CreatePost() {
 
       let uploadedImage = ''
       if (image) {
-        const ext = image.split('.').pop() || 'jpg'
-        const cloudPath = `post-images/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
-        const uploadRes = await Taro.cloud.uploadFile({ cloudPath, filePath: image })
-        uploadedImage = uploadRes.fileID
+        if (image.startsWith('cloud://') || image.startsWith('https://')) {
+          uploadedImage = image
+        } else {
+          try {
+            const ext = (image.split('.').pop() || 'jpg').split('?')[0].slice(0, 5)
+            const cloudPath = `post-images/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
+            const uploadRes = await Taro.cloud.uploadFile({ cloudPath, filePath: image })
+            if (!uploadRes.fileID) throw new Error('上传未返回 fileID')
+            uploadedImage = uploadRes.fileID
+          } catch (e: any) {
+            Taro.showModal({
+              title: '图片上传失败',
+              content: (e?.errMsg || e?.message || '未知错误').slice(0, 200),
+              showCancel: false,
+            })
+            setSubmitting(false)
+            return
+          }
+        }
       }
 
       await createPost({
@@ -69,10 +84,16 @@ export default function CreatePost() {
         tags: selectedTags,
       })
 
-      Taro.showToast({ title: '发布成功', icon: 'success' })
-      setTimeout(() => Taro.navigateBack(), 1500)
-    } catch {
-      Taro.showToast({ title: '发布失败，请重试', icon: 'none' })
+      Taro.showModal({
+        title: '发布成功',
+        content: '动态已发布，返回列表后即可看到。',
+        showCancel: false,
+        confirmText: '好的',
+        success: () => Taro.navigateBack(),
+      })
+    } catch (e: any) {
+      const msg = e?.errMsg || e?.message || '发布失败，请重试'
+      Taro.showModal({ title: '发布失败', content: msg.slice(0, 200), showCancel: false })
     } finally {
       setSubmitting(false)
     }

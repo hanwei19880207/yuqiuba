@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Taro, { useDidShow, getCurrentInstance } from '@tarojs/taro'
 import { View, Text, Input, Textarea, Image, Picker, ScrollView } from '@tarojs/components'
 import { createMatchWithSlot, updateMatch, fetchMatchById } from '../../services/match'
@@ -44,6 +44,7 @@ export default function Publish() {
   const [selectedSlot, setSelectedSlot] = useState<VenueSlot | null>(null)
   const [useCloud, setUseCloud] = useState(true)
   const [commConfig, setCommConfig] = useState<{ commissionType: string; commissionValue: number }>({ commissionType: 'percent', commissionValue: 5 })
+  const pendingSlotMatchRef = useRef<{ courtId?: string; start?: string; end?: string } | null>(null)
 
   useDidShow(() => {
     if (isLoggedIn()) {
@@ -62,13 +63,47 @@ export default function Publish() {
     const storedVenue = Taro.getStorageSync('publish_venue')
     const venueId = params?.venueId || storedVenue?.venueId
     const venueName = params?.venueName ? decodeURIComponent(params.venueName) : storedVenue?.venueName
+    const prefilledDate = params?.date || storedVenue?.date || ''
+    const prefilledCourtId = storedVenue?.courtId || ''
+    const prefilledSlotStart = storedVenue?.slotStart || ''
+    const prefilledSlotEnd = storedVenue?.slotEnd || ''
     if (venueId) {
       Taro.removeStorageSync('publish_venue')
       setSelectedVenueId(venueId)
       setSelectedVenueName(venueName || '')
+      if (prefilledDate) setDate(prefilledDate)
+      if (prefilledCourtId) setSelectedCourtId(prefilledCourtId)
+      if (prefilledDate && (prefilledSlotStart || prefilledSlotEnd)) {
+        pendingSlotMatchRef.current = { courtId: prefilledCourtId, start: prefilledSlotStart, end: prefilledSlotEnd }
+      }
       loadCourts(venueId, true)
     }
   }, [])
+
+  // After courts arrive, fill courtName if we pre-selected a courtId from storage
+  useEffect(() => {
+    if (selectedCourtId && !selectedCourtName) {
+      const c = courts.find(x => x.id === selectedCourtId)
+      if (c) setSelectedCourtName(c.name)
+    }
+  }, [courts, selectedCourtId, selectedCourtName])
+
+  // When slots load, if we have a pending slot match from the venue-detail entry, auto-select it
+  useEffect(() => {
+    const pending = pendingSlotMatchRef.current
+    if (!pending || slots.length === 0) return
+    const target = slots.find(s =>
+      (!pending.courtId || s.courtId === pending.courtId) &&
+      (!pending.start || s.startTime === pending.start) &&
+      (!pending.end || s.endTime === pending.end)
+    )
+    if (target) {
+      setSelectedSlot(target)
+      setTimeStart(target.startTime)
+      setTimeEnd(target.endTime)
+      pendingSlotMatchRef.current = null
+    }
+  }, [slots])
 
   const loadCourts = async (venueId: string, fromInit = false) => {
     try {
