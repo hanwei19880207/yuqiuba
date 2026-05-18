@@ -49,10 +49,35 @@ export default function Publish() {
   const [commConfig, setCommConfig] = useState<{ commissionType: string; commissionValue: number }>({ commissionType: 'percent', commissionValue: 5 })
   const pendingSlotMatchRef = useRef<{ courtId?: string; start?: string; end?: string } | null>(null)
 
+  // Pull prefill from storage (or URL params on first mount). Called on mount AND every tab show,
+  // because switchTab does NOT re-run useEffect — without useDidShow, jumping in from venue-detail
+  // after the first visit silently does nothing.
+  const applyPrefillFromStorage = (paramsFromRoute?: Record<string, any>) => {
+    const storedVenue = Taro.getStorageSync('publish_venue')
+    if (!storedVenue && !paramsFromRoute?.venueId) return
+    const venueId = paramsFromRoute?.venueId || storedVenue?.venueId
+    const venueName = paramsFromRoute?.venueName ? decodeURIComponent(paramsFromRoute.venueName) : storedVenue?.venueName
+    const prefilledDate = paramsFromRoute?.date || storedVenue?.date || ''
+    const prefilledCourtId = storedVenue?.courtId || ''
+    const prefilledSlotStart = storedVenue?.slotStart || ''
+    const prefilledSlotEnd = storedVenue?.slotEnd || ''
+    if (!venueId) return
+    Taro.removeStorageSync('publish_venue')
+    setSelectedVenueId(venueId)
+    setSelectedVenueName(venueName || '')
+    if (prefilledDate) setDate(prefilledDate)
+    if (prefilledCourtId) setSelectedCourtId(prefilledCourtId)
+    if (prefilledDate && (prefilledSlotStart || prefilledSlotEnd)) {
+      pendingSlotMatchRef.current = { courtId: prefilledCourtId, start: prefilledSlotStart, end: prefilledSlotEnd }
+    }
+    loadCourts(venueId, true)
+  }
+
   useDidShow(() => {
     if (isLoggedIn()) {
       getProfile().then(p => { if (p) setUser(p) })
     }
+    applyPrefillFromStorage()
   })
 
   useEffect(() => {
@@ -63,24 +88,7 @@ export default function Publish() {
     getCommissionConfig().then(setCommConfig).catch(() => {})
 
     const params = getCurrentInstance().router?.params
-    const storedVenue = Taro.getStorageSync('publish_venue')
-    const venueId = params?.venueId || storedVenue?.venueId
-    const venueName = params?.venueName ? decodeURIComponent(params.venueName) : storedVenue?.venueName
-    const prefilledDate = params?.date || storedVenue?.date || ''
-    const prefilledCourtId = storedVenue?.courtId || ''
-    const prefilledSlotStart = storedVenue?.slotStart || ''
-    const prefilledSlotEnd = storedVenue?.slotEnd || ''
-    if (venueId) {
-      Taro.removeStorageSync('publish_venue')
-      setSelectedVenueId(venueId)
-      setSelectedVenueName(venueName || '')
-      if (prefilledDate) setDate(prefilledDate)
-      if (prefilledCourtId) setSelectedCourtId(prefilledCourtId)
-      if (prefilledDate && (prefilledSlotStart || prefilledSlotEnd)) {
-        pendingSlotMatchRef.current = { courtId: prefilledCourtId, start: prefilledSlotStart, end: prefilledSlotEnd }
-      }
-      loadCourts(venueId, true)
-    }
+    applyPrefillFromStorage(params)
   }, [])
 
   // After courts arrive, fill courtName if we pre-selected a courtId from storage
