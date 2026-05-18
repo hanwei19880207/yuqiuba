@@ -9,6 +9,7 @@ import { resolveCloudFileUrls } from '../../services/cloud-file'
 import { getBookmarkedPosts, getFavoriteVenues } from '../../data/storage'
 import type { User, AggregatedRating } from '../../types'
 import './index.scss'
+import { useSharePage } from '../../services/share'
 
 const defaultAvatar = '/assets/images/avatar.jpg'
 
@@ -35,6 +36,8 @@ const LIST_ITEMS = [
 ]
 
 export default function Profile() {
+  useSharePage(() => ({ title: '我在玩来拼球，一起约球？', path: '/pages/profile/index' }))
+
   const [user, setUser] = useState<User | null>(null)
   const [loggedIn, setLoggedIn] = useState(false)
   const [loading, setLoading] = useState(true)

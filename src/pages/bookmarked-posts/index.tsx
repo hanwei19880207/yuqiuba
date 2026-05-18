@@ -7,8 +7,11 @@ import { getPostById } from '../../data/mock'
 import { getPostImage } from '../../data/images'
 import type { Post } from '../../types'
 import './index.scss'
+import { useSharePage } from '../../services/share'
 
 export default function BookmarkedPosts() {
+  useSharePage(() => ({ title: '我收藏的内容 · 来拼球', path: '/pages/bookmarked-posts/index' }))
+
   const [posts, setPosts] = useState<Post[]>([])
   const [loading, setLoading] = useState(true)
 

@@ -4,8 +4,11 @@ import { View, Text } from '@tarojs/components'
 import { getWalletInfo, getMyOrders } from '../../services/payment'
 import { isLoggedIn } from '../../services/user'
 import './index.scss'
+import { useSharePage } from '../../services/share'
 
 export default function Wallet() {
+  useSharePage(() => ({ title: '来拼球 · 找球友 / 订场馆 / 约一场', path: '/pages/wallet/index' }))
+
   const [wallet, setWallet] = useState({ balance: 0, totalEarned: 0, totalWithdrawn: 0 })
   const [orders, setOrders] = useState<any[]>([])
   const [loading, setLoading] = useState(true)

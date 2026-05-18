@@ -3,8 +3,11 @@ import { View, Text } from '@tarojs/components'
 import { fetchMyGivenRatings } from '../../services/rating'
 import type { PeerRating } from '../../types'
 import './index.scss'
+import { useSharePage } from '../../services/share'
 
 export default function RatingHistoryPage() {
+  useSharePage(() => ({ title: '我在来拼球收到的评价', path: '/pages/rating-history/index' }))
+
   const [ratings, setRatings] = useState<PeerRating[]>([])
   const [loading, setLoading] = useState(true)
 

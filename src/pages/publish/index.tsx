@@ -8,6 +8,7 @@ import { getVenueOptions, getCourtsByVenueId, getSlotsByVenueAndDate } from '../
 import { createPayOrder, requestPayment, getCommissionConfig, calcTotalWithCommission } from '../../services/payment'
 import type { User, Court, VenueSlot } from '../../types'
 import './index.scss'
+import { useSharePage } from '../../services/share'
 
 const SPORT_TYPES = ['网球', '羽毛球', '乒乓球']
 const LEVELS: Array<'初级' | '中级' | '高级'> = ['初级', '中级', '高级']
@@ -21,6 +22,8 @@ const FALLBACK_VENUES = [
 ]
 
 export default function Publish() {
+  useSharePage(() => ({ title: '来拼球 · 发起一场约球', path: '/pages/publish/index' }))
+
   const [title, setTitle] = useState('')
   const [sportType, setSportType] = useState('网球')
   const [level, setLevel] = useState<'初级' | '中级' | '高级'>('中级')
@@ -251,8 +254,13 @@ export default function Publish() {
         price: selectedSlot.price,
       } : undefined
       await createMatchWithSlot(matchData as any, slotRef)
-      Taro.showToast({ title: '发布成功！', icon: 'success' })
       resetForm()
+      setSubmitting(false)
+      Taro.showToast({ title: '发布成功！', icon: 'success' })
+      setTimeout(() => {
+        Taro.switchTab({ url: '/pages/match/index' })
+      }, 800)
+      return
     } catch (e: any) {
       const msg = e?.errMsg || e?.message || '发布失败，请重试'
       Taro.showModal({ title: '发布失败', content: msg.slice(0, 80), showCancel: false })

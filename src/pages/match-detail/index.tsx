@@ -8,6 +8,7 @@ import { getMatchById } from '../../data/mock'
 import { getJoinedMatches, joinMatch as joinMatchLocal } from '../../data/storage'
 import { getMatchImage } from '../../data/images'
 import { resolveCloudFileUrls } from '../../services/cloud-file'
+import { useSharePage } from '../../services/share'
 
 async function resolveMatchAssets(m: Match): Promise<Match> {
   const ids: string[] = []
@@ -46,6 +47,16 @@ export default function MatchDetail() {
   const [useCloud, setUseCloud] = useState(true)
   const [ratedOpenids, setRatedOpenids] = useState<string[]>([])
   const [commConfig, setCommConfig] = useState<{ commissionType: string; commissionValue: number }>({ commissionType: 'percent', commissionValue: 5 })
+
+  useSharePage(() => {
+    const id = match?.id || (match as any)?._id || ''
+    const title = match?.title ? `${match.title} · 一起来约球吧` : '来拼球 · 约一场好球'
+    return {
+      title,
+      path: id ? `/pages/match-detail/index?id=${id}&source=cloud` : '/pages/match/index',
+      imageUrl: match?.image && (match.image.startsWith('https://') || match.image.startsWith('cloud://')) ? match.image : '',
+    }
+  })
 
   useEffect(() => {
     const params = getCurrentInstance().router?.params

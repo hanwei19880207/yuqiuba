@@ -7,8 +7,11 @@ import { MOCK_MATCHES } from '../../data/mock'
 import { getMatchImage } from '../../data/images'
 import type { Match } from '../../types'
 import './index.scss'
+import { useSharePage } from '../../services/share'
 
 export default function MyMatches() {
+  useSharePage(() => ({ title: '我的约球 · 来拼球', path: '/pages/my-matches/index' }))
+
   const [matches, setMatches] = useState<Match[]>([])
   const [loading, setLoading] = useState(true)
 

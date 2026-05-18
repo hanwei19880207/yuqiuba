@@ -4,6 +4,7 @@ import { View, Text } from '@tarojs/components'
 import { fetchNotifications, markNotificationRead, markAllNotificationsRead, Notification } from '../../services/notification'
 import { isLoggedIn } from '../../services/user'
 import './index.scss'
+import { useSharePage } from '../../services/share'
 
 const ICONS: Record<string, string> = {
   like: '❤️',
@@ -13,6 +14,8 @@ const ICONS: Record<string, string> = {
 }
 
 export default function Messages() {
+  useSharePage(() => ({ title: '来拼球 · 找球友 / 订场馆 / 约一场', path: '/pages/messages/index' }))
+
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loading, setLoading] = useState(true)
 

@@ -7,10 +7,13 @@ import { getLikedPosts, toggleLikePost } from '../../data/storage'
 import { getPostImage } from '../../data/images'
 import type { Post } from '../../types'
 import './index.scss'
+import { useSharePage } from '../../services/share'
 
 const TOPICS = ['全部', '#周末约球', '#网球教学', '#场馆推荐', '#装备测评']
 
 export default function Discover() {
+  useSharePage(() => ({ title: '发现好动态，来拼球一起约', path: '/pages/discover/index' }))
+
   const [posts, setPosts] = useState<Post[]>([])
   const [page, setPage] = useState(1)
   const [activeChip, setActiveChip] = useState(0)

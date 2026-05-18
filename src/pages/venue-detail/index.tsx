@@ -3,6 +3,7 @@ import Taro, { getCurrentInstance } from '@tarojs/taro'
 import { View, Text, Image, Swiper, SwiperItem, ScrollView } from '@tarojs/components'
 import { fetchVenueById, toggleFavoriteVenueCloud, getUserFavoriteVenueIds, fetchCourtsByVenueId, fetchAllSlotsByVenueAndDate } from '../../services/venue'
 import { resolveCloudFileUrls } from '../../services/cloud-file'
+import { useSharePage } from '../../services/share'
 import { getVenueById, getCourtsByVenueId, getSlotsByVenueAndDate } from '../../data/mock'
 import { getFavoriteVenues, toggleFavoriteVenue } from '../../data/storage'
 import { getVenueImages } from '../../data/images'
@@ -56,6 +57,16 @@ export default function VenueDetail() {
   const [selectedDate, setSelectedDate] = useState('')
   const [slotsLoading, setSlotsLoading] = useState(false)
   const days = getNext7Days()
+
+  useSharePage(() => {
+    const id = venue?.id || (venue as any)?._id || ''
+    const title = venue?.name ? `${venue.name} · 来拼球场馆推荐` : '来拼球 · 找个好场馆'
+    return {
+      title,
+      path: id ? `/pages/venue-detail/index?id=${id}&source=cloud` : '/pages/venue/index',
+      imageUrl: venue?.image && (venue.image.startsWith('https://') || venue.image.startsWith('cloud://')) ? venue.image : '',
+    }
+  })
 
   useEffect(() => {
     const params = getCurrentInstance().router?.params

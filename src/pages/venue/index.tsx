@@ -7,6 +7,7 @@ import { MOCK_VENUES } from '../../data/mock'
 import { getVenueImage } from '../../data/images'
 import type { Venue } from '../../types'
 import './index.scss'
+import { useSharePage } from '../../services/share'
 
 function cleanImageRef(v: any): string {
   if (typeof v !== 'string' || !v) return ''
@@ -48,6 +49,8 @@ const QUICK_FILTERS = [
 const AREAS = ['全城', '朝阳区', '海淀区', '东城区', '丰台区', '顺义区']
 
 export default function VenuePage() {
+  useSharePage(() => ({ title: '来拼球 · 看看周边球馆', path: '/pages/venue/index' }))
+
   const [venues, setVenues] = useState<Venue[]>([])
   const [activeFilter, setActiveFilter] = useState('全部')
   const [useCloud, setUseCloud] = useState(true)

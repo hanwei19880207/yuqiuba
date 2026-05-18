@@ -4,6 +4,7 @@ import { getProfile, getOpenid } from '../../services/user'
 import { fetchRatingsForUser, computeAggregatedRating } from '../../services/rating'
 import { actionsCollection, postsCollection } from '../../services/db'
 import './index.scss'
+import { useSharePage } from '../../services/share'
 
 const BADGES = [
   { icon: '🎾', name: '初入球场', desc: '完成第一次约球', unlocked: false },
@@ -15,6 +16,8 @@ const BADGES = [
 ]
 
 export default function Achievements() {
+  useSharePage(() => ({ title: '看看我在来拼球的运动成就', path: '/pages/achievements/index' }))
+
   const [matchCount, setMatchCount] = useState(0)
   const [ratingCount, setRatingCount] = useState(0)
   const [joinCount, setJoinCount] = useState(0)

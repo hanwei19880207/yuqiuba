@@ -5,11 +5,14 @@ import { fetchMyPosts, deletePost } from '../../services/post'
 import { getPostImage } from '../../data/images'
 import type { Post } from '../../types'
 import './index.scss'
+import { useSharePage } from '../../services/share'
 
 const heartIcon = '/assets/icons/heart.png'
 const commentIcon = '/assets/icons/comment.png'
 
 export default function MyPosts() {
+  useSharePage(() => ({ title: '我的动态 · 来拼球', path: '/pages/my-posts/index' }))
+
   const [posts, setPosts] = useState<Post[]>([])
   const [loading, setLoading] = useState(true)
 

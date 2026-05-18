@@ -6,6 +6,7 @@ import { resolveCloudFileUrls } from '../../services/cloud-file'
 import { isLoggedIn } from '../../services/user'
 import type { Venue } from '../../types'
 import './index.scss'
+import { useSharePage } from '../../services/share'
 
 const fallbackVenue = '/assets/images/venue-1.jpg'
 
@@ -22,6 +23,8 @@ function cleanImageRef(v: any): string {
 }
 
 export default function MyVenues() {
+  useSharePage(() => ({ title: '我的场馆 · 来拼球', path: '/pages/my-venues/index' }))
+
   const [venues, setVenues] = useState<Venue[]>([])
   const [loading, setLoading] = useState(true)
 

@@ -4,10 +4,13 @@ import { getProfile } from '../../services/user'
 import { actionsCollection } from '../../services/db'
 import { fetchMatches } from '../../services/match'
 import './index.scss'
+import { useSharePage } from '../../services/share'
 
 const DAY_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 
 export default function SportsData() {
+  useSharePage(() => ({ title: '我的运动数据 · 来拼球', path: '/pages/sports-data/index' }))
+
   const [stats, setStats] = useState({ matches: 0, rating: 0, friends: 0, badges: 0 })
   const [weeklyData, setWeeklyData] = useState(DAY_NAMES.slice(1).concat(DAY_NAMES[0]).map(day => ({ day, hours: 0 })))
 

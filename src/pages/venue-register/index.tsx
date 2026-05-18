@@ -3,11 +3,14 @@ import Taro from '@tarojs/taro'
 import { View, Text, Input, Textarea, Image, Picker } from '@tarojs/components'
 import { isLoggedIn, getOpenid } from '../../services/user'
 import './index.scss'
+import { useSharePage } from '../../services/share'
 
 const FACILITY_OPTIONS = ['淋浴', '更衣室', '停车场', '球拍租赁', '教练服务', '空调', '灯光', '饮水机', '餐厅', 'WiFi']
 const TAG_OPTIONS = ['室内', '室外', '硬地', '红土', '草地', '新开业', '性价比高', '专业', '灯光好', '停车方便']
 
 export default function VenueRegister() {
+  useSharePage(() => ({ title: '场馆入驻 · 来拼球', path: '/pages/venue-register/index' }))
+
   const [name, setName] = useState('')
   const [address, setAddress] = useState('')
   const [latitude, setLatitude] = useState(0)

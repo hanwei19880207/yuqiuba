@@ -84,13 +84,10 @@ export default function CreatePost() {
         tags: selectedTags,
       })
 
-      Taro.showModal({
-        title: '发布成功',
-        content: '动态已发布，返回列表后即可看到。',
-        showCancel: false,
-        confirmText: '好的',
-        success: () => Taro.navigateBack(),
-      })
+      Taro.showToast({ title: '发布成功！', icon: 'success', duration: 1200 })
+      setTimeout(() => {
+        Taro.navigateBack()
+      }, 800)
     } catch (e: any) {
       const msg = e?.errMsg || e?.message || '发布失败，请重试'
       Taro.showModal({ title: '发布失败', content: msg.slice(0, 200), showCancel: false })

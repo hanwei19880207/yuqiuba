@@ -7,8 +7,11 @@ import { MOCK_VENUES } from '../../data/mock'
 import { getVenueImage } from '../../data/images'
 import type { Venue } from '../../types'
 import './index.scss'
+import { useSharePage } from '../../services/share'
 
 export default function MyFavorites() {
+  useSharePage(() => ({ title: '我收藏的场馆 · 来拼球', path: '/pages/my-favorites/index' }))
+
   const [venues, setVenues] = useState<Venue[]>([])
   const [loading, setLoading] = useState(true)
 

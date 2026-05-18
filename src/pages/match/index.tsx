@@ -8,6 +8,7 @@ import { getJoinedMatches, joinMatch as joinMatchLocal } from '../../data/storag
 import { getMatchImage } from '../../data/images'
 import type { Match } from '../../types'
 import './index.scss'
+import { useSharePage } from '../../services/share'
 
 const isImageUrl = (s: string) => !!s && (s.startsWith('https://') || s.startsWith('cloud://'))
 
@@ -49,6 +50,8 @@ const FILTERS = [
 ]
 
 export default function MatchPage() {
+  useSharePage(() => ({ title: '来拼球 · 找球友 / 约一场', path: '/pages/match/index' }))
+
   const [matches, setMatches] = useState<Match[]>([])
   const [activeFilter, setActiveFilter] = useState('全部')
   const [joinedIds, setJoinedIds] = useState<string[]>([])

@@ -5,6 +5,7 @@ import { submitRating } from '../../services/rating'
 import { getOpenid, getProfile } from '../../services/user'
 import type { RatingScores } from '../../types'
 import './index.scss'
+import { useSharePage } from '../../services/share'
 
 const DIMENSIONS = [
   { key: 'skill', label: '技术水平', emoji: '🎾' },
@@ -13,6 +14,8 @@ const DIMENSIONS = [
 ] as const
 
 export default function RatePage() {
+  useSharePage(() => ({ title: '来拼球 · 给球友评一评', path: '/pages/rate/index' }))
+
   const params = getCurrentInstance().router?.params || {}
   const matchId = params.matchId || ''
   const toOpenid = params.toOpenid || ''
