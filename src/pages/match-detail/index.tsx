@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import Taro, { getCurrentInstance } from '@tarojs/taro'
+import Taro, { getCurrentInstance, useDidShow } from '@tarojs/taro'
 import { View, Text, Image } from '@tarojs/components'
 import { fetchMatchById, getUserJoinedMatchIds, joinMatchCloud, completeMatch, isMatchHost, isMatchCompleted } from '../../services/match'
 import { getMyRatingsForMatch } from '../../services/rating'
@@ -19,17 +19,25 @@ async function resolveMatchAssets(m: Match): Promise<Match> {
   const resolved = await resolveCloudFileUrls(ids)
   const map: Record<string, string> = {}
   ids.forEach((id, i) => { if (resolved[i]) map[id] = resolved[i] })
-  const fix = (v?: string) => {
+  const fixImg = (v?: string) => {
     if (!v) return v
     if (v.startsWith('cloud://')) return map[v] || ''
     if (v.startsWith('https://')) return v
     return v.length <= 4 ? v : ''
   }
+  // For participant avatars: if tempURL fails to resolve, keep the original cloud:// so we can still
+  // try rendering it (some clients can load cloud:// directly), otherwise fall back to 🎾 emoji.
+  const fixParticipantAvatar = (v?: string) => {
+    if (!v) return '🎾'
+    if (v.startsWith('cloud://')) return map[v] || v
+    if (v.startsWith('https://')) return v
+    return v.length <= 4 ? v : '🎾'
+  }
   return {
     ...m,
-    image: fix(m.image),
-    hostAvatar: fix(m.hostAvatar),
-    participants: (m.participants || []).map(p => ({ ...p, avatar: fix(p.avatar) || '' })),
+    image: fixImg(m.image),
+    hostAvatar: fixImg(m.hostAvatar),
+    participants: (m.participants || []).map(p => ({ ...p, avatar: fixParticipantAvatar(p.avatar) || '🎾' })),
   }
 }
 import { createPayOrder, requestPayment, getCommissionConfig, calcTotalWithCommission } from '../../services/payment'
@@ -58,52 +66,53 @@ export default function MatchDetail() {
     }
   })
 
-  useEffect(() => {
+  const loadMatch = async () => {
     const params = getCurrentInstance().router?.params
     const id = params?.id
     if (!id) return
     const source = params?.source
 
-    const load = async () => {
-      getCommissionConfig().then(setCommConfig).catch(() => {})
-      if (source !== 'mock') {
-        try {
-          const data = await Promise.race([
-            fetchMatchById(id),
-            new Promise<null>((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000)),
-          ])
-          if (data) {
-            const resolved = await resolveMatchAssets(data)
-            setMatch(resolved)
-            setUseCloud(true)
-            const myOpenid = getOpenid()
-            if (data.participants?.some(p => p.openid === myOpenid)) {
-              setJoined(true)
-            } else {
-              try {
-                const joinedIds = await getUserJoinedMatchIds()
-                setJoined(joinedIds.includes(id))
-              } catch {}
-            }
-            if (data.status === 'completed') {
-              try {
-                const myRatings = await getMyRatingsForMatch(id)
-                setRatedOpenids(myRatings.map(r => r.toOpenid))
-              } catch {}
-            }
-            return
+    getCommissionConfig().then(setCommConfig).catch(() => {})
+    if (source !== 'mock') {
+      try {
+        const data = await Promise.race([
+          fetchMatchById(id),
+          new Promise<null>((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000)),
+        ])
+        if (data) {
+          const resolved = await resolveMatchAssets(data)
+          setMatch(resolved)
+          setUseCloud(true)
+          const myOpenid = getOpenid()
+          if (data.participants?.some(p => p.openid === myOpenid)) {
+            setJoined(true)
+          } else {
+            try {
+              const joinedIds = await getUserJoinedMatchIds()
+              setJoined(joinedIds.includes(id))
+            } catch {}
           }
-        } catch {}
-      }
-      setUseCloud(false)
-      const data = getMatchById(id)
-      if (data) {
-        setMatch(data)
-        setJoined(getJoinedMatches().includes(id))
-      }
+          if (data.status === 'completed') {
+            try {
+              const myRatings = await getMyRatingsForMatch(id)
+              setRatedOpenids(myRatings.map(r => r.toOpenid))
+            } catch {}
+          }
+          return
+        }
+      } catch {}
     }
-    load()
-  }, [])
+    setUseCloud(false)
+    const fallback = getMatchById(id)
+    if (fallback) {
+      setMatch(fallback)
+      setJoined(getJoinedMatches().includes(id))
+    }
+  }
+
+  useEffect(() => { loadMatch() }, [])
+
+  useDidShow(() => { loadMatch() })
 
   const handleJoin = async () => {
     if (!match || joined || joining) return
@@ -139,6 +148,8 @@ export default function MatchDetail() {
         setMatch({ ...match, spots: { ...match.spots, current: match.spots.current + 1 }, participants: newParticipants })
         setJoined(true)
         Taro.showToast({ title: '支付成功，已加入！', icon: 'success' })
+        // Refresh from server so the participant's real profile (avatar/name/level) loads
+        loadMatch().catch(() => {})
       } catch (e: any) {
         Taro.showToast({ title: e.message || '支付失败', icon: 'none' })
       }
@@ -160,8 +171,8 @@ export default function MatchDetail() {
           }
         }
         await joinMatchCloud(id, participant)
-        const newParticipants = [...(match.participants || []), { ...participant, id: myOpenid, openid: myOpenid }]
-        setMatch({ ...match, spots: { ...match.spots, current: match.spots.current + 1 }, participants: newParticipants })
+        // Re-fetch so the new participant's avatar goes through resolveMatchAssets (cloud:// → tempURL)
+        await loadMatch()
         setJoined(true)
         Taro.showToast({ title: '加入成功！', icon: 'success' })
       } catch (err: any) {
