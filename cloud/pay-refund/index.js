@@ -3,12 +3,16 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 const db = cloud.database()
 const _ = db.command
 
-// TODO: 上线前在云函数环境变量配置 WX_SUB_MCH_ID，然后改成 process.env.WX_SUB_MCH_ID
-const SUB_MCH_ID = ''
+// 从云函数环境变量读取，避免硬编码商户号入仓库
+const SUB_MCH_ID = process.env.WX_SUB_MCH_ID || ''
 
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext()
   const { orderId, reason } = event
+
+  if (!SUB_MCH_ID) {
+    return { errCode: 500, errMsg: '退款未配置：请在云函数 pay-refund 的环境变量里填 WX_SUB_MCH_ID' }
+  }
 
   const { data: order } = await db.collection('orders').doc(orderId).get()
   if (!order) return { errCode: 404, errMsg: '订单不存在' }

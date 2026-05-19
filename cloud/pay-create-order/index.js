@@ -2,8 +2,8 @@ const cloud = require('wx-server-sdk')
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 const db = cloud.database()
 
-// TODO: 上线前在云函数环境变量配置 WX_SUB_MCH_ID，然后改成 process.env.WX_SUB_MCH_ID
-const SUB_MCH_ID = ''
+// 从云函数环境变量读取，避免硬编码商户号入仓库
+const SUB_MCH_ID = process.env.WX_SUB_MCH_ID || ''
 
 async function getCommissionConfig() {
   const { data } = await db.collection('platform_config').where({ key: 'commission' }).get()
@@ -29,6 +29,10 @@ exports.main = async (event) => {
       .limit(50)
       .get()
     return { errCode: 0, data }
+  }
+
+  if (!SUB_MCH_ID) {
+    return { errCode: 500, errMsg: '支付未配置：请在云函数 pay-create-order 的环境变量里填 WX_SUB_MCH_ID' }
   }
 
   const config = await getCommissionConfig()
